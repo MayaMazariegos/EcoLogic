@@ -246,6 +246,18 @@
     #scene{ height:150px; }
     .stat{ flex:1 1 46%; }
   }
+  /* ---- Avatar ---- */
+  #screen-avatar{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
+  #avatar-panel{ width:min(560px,94vw); max-height:94vh; overflow:auto; text-align:center; }
+  #avatar-panel h2{ font-family:'Press Start 2P'; font-size:15px; margin:0 0 12px; }
+  #avatar-preview{ display:inline-block; padding:10px 26px; background:linear-gradient(#bfe4dd 60%,#4f7d43 60%); border:4px solid var(--ui-dark); margin-bottom:10px; }
+  #avatar-name{ font-family:'VT323',monospace; font-size:24px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 10px; }
+  .av-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:8px; }
+  .av-label{ font-family:'Press Start 2P'; font-size:9px; width:78px; text-align:right; }
+  .av-opt{ font-family:'Press Start 2P'; font-size:9px; padding:6px 8px; border:3px solid var(--ui-dark); background:var(--ui-light); cursor:pointer; }
+  .av-opt.sw{ width:26px; height:26px; padding:0; }
+  .av-opt.sel{ outline:3px solid var(--accent); outline-offset:1px; }
+  #mayor{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); z-index:2; }
 </style>
 </head>
 <body>
@@ -271,11 +283,26 @@
         <li>Every option trades off <b>Health</b>, <b>Happiness</b>, <b>Environment</b>, and <b>GDP</b> — none are free, and even the "responsible" choice always costs you something.</li>
         <li>Keep all four stats above zero or your village collapses.</li>
         <li>After each choice, you'll learn the real story behind it.</li>
+        <li>Design your own Mayor before you begin — they will stand in your village and sign your legacy.</li>
         <li>Survive all rounds to see your Village Legacy score.</li>
       </ul>
       <button class="btn primary" id="btn-close-howto">Got it</button>
     </div>
   </div>
+
+  <!-- ============ AVATAR ============ -->
+  <section id="screen-avatar" class="screen">
+    <div class="panel" id="avatar-panel">
+      <h2>Create Your Mayor</h2>
+      <div id="avatar-preview"></div>
+      <input id="avatar-name" maxlength="14" placeholder="Mayor name" aria-label="Mayor name">
+      <div id="avatar-opts"></div>
+      <div class="title-buttons" style="justify-content:center">
+        <button class="btn" id="btn-av-random">Randomize</button>
+        <button class="btn primary" id="btn-av-go">Continue ▶</button>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ BIOME SELECT ============ -->
   <section id="screen-biome" class="screen">
@@ -310,7 +337,7 @@
         </div>
       </div>
 
-      <div id="round-track">ROUND <span id="round-num">1</span> / <span id="round-total">4</span></div>
+      <div id="round-track"><span id="mayor-name"></span>ROUND <span id="round-num">1</span> / <span id="round-total">4</span></div>
 
       <div id="scene">
         <div class="sky"></div>
@@ -319,6 +346,7 @@
         <div class="ground"></div>
         <div class="decor-row" id="decor-row"></div>
         <div class="event-badge" id="event-badge"></div>
+        <div id="mayor"></div>
       </div>
 
       <div id="dialogue">
@@ -661,6 +689,16 @@
       "..kkkk.."
     ], palette:{ k:"#2b1d14", b:"#5a6b4a" } },
 
+    sun: { rows:[
+      "...k...",
+      ".k.k.k.",
+      "..kfk..",
+      "kkfffkk",
+      "..kfk..",
+      ".k.k.k.",
+      "...k..."
+    ], palette:{ k:"#7a5a1f", f:"#f6d24a" } },
+
     // ---- outcome icons ----
     star: { rows:[
       "...k...",
@@ -803,6 +841,30 @@
             { label:"Tell people to drink bottled water for now", effects:{health:-22,happiness:-14,environment:-12,gdp:0},
               fact:"You put out a notice recommending bottled water and call it handled. It buys you a news cycle. It does not buy anyone safety: chronic, low-level exposure to agricultural runoff chemicals like nitrates is linked to serious long-term health problems, and kids are hit hardest of all, since their bodies are still developing while they're drinking from that tap every day." }
           ]
+        },
+        {
+          id:"meadow", sprite:"hut", title:"Developer Eyes the Meadow",
+          desc:"A resort developer has offered to build a luxury lodge on the big meadow at the edge of Pinehollow. It would mean jobs and tax money, but the meadow is where the elk graze and the wildflowers bloom.",
+          choices:[
+            { label:"Approve the lodge, but with strict building limits", effects:{health:0,happiness:4,environment:-10,gdp:14},
+              fact:"Jobs and tax revenue are real. But even a small lodge brings roads, lights and noise, and wildlife usually avoids an area well beyond the actual footprint of a building." },
+            { label:"Buy the meadow and make it a town nature preserve", effects:{health:2,happiness:-4,environment:14,gdp:-22},
+              fact:"Protected land is hard to undo and keeps habitat, clean water and pollinators in place. The cost is upfront cash and the income you turned down." },
+            { label:"Sell to the highest bidder, no conditions", effects:{health:-2,happiness:4,environment:-22,gdp:20},
+              fact:"Fast money, but unconditioned development paves over wetland and habitat. Once land is paved, it almost never goes back to being a meadow." }
+          ]
+        },
+        {
+          id:"highway", sprite:"tree", title:"Highway Through the Woods",
+          desc:"The state wants to push a new highway straight through Pinehollow's forest to cut drive times to the city. Your rangers warn it will slice the woods in two.",
+          choices:[
+            { label:"Demand wildlife overpasses and underpasses", effects:{health:2,happiness:-4,environment:8,gdp:-16},
+              fact:"Crossing structures paired with fencing can cut animal-vehicle collisions dramatically, which protects drivers as well as wildlife. They raise the project's cost." },
+            { label:"Push the route around the forest along existing roads", effects:{health:0,happiness:-8,environment:12,gdp:-20},
+              fact:"A longer route costs more and annoys commuters, but it avoids habitat fragmentation, which isolates animal populations and makes them more fragile." },
+            { label:"Let them build it the cheap, direct way", effects:{health:-6,happiness:6,environment:-24,gdp:16},
+              fact:"Roads split habitat, add roadkill and open corridors for invasive species. The time saved is real, and so is the damage to the forest." }
+          ]
         }
       ]
     },
@@ -878,6 +940,30 @@
               fact:"Instead of fighting the water, you give it somewhere softer to land — new dune grass, replanted mangrove roots, the whole slow-growing package. It doesn't look like much for the first year. But mangroves and healthy dune vegetation can cut incoming wave energy by up to two-thirds, and as a bonus, they double as a nursery for the fish your fleet depends on." },
             { label:"Relocate the at-risk households inland, town-funded", effects:{health:12,happiness:-22,environment:4,gdp:-24},
               fact:"You offer to buy out the households on Shoreline Drive and help them move somewhere the water can't reach. It's a hard conversation to have with people who've lived there for generations. It's also increasingly the choice coastal towns everywhere are making, because rebuilding the same houses in the same flood zone after every storm tends to cost far more, over and over, than moving once." }
+          ]
+        },
+        {
+          id:"algae", sprite:"flask", spritePalette:{f:"#4a9d5f",o:"#a8d86a"}, title:"Toxic Algae Bloom",
+          desc:"A thick green scum is spreading across Saltmere Bay. Fertilizer runoff from farms upriver has fed it, and the shellfish beds are starting to look unsafe.",
+          choices:[
+            { label:"Limit fertilizer use and restore wetlands upstream", effects:{health:4,happiness:-10,environment:16,gdp:-20},
+              fact:"Excess nitrogen and phosphorus fuel blooms, and the decaying algae use up oxygen, creating dead zones. Wetlands filter nutrients, but farmers will push back on the limits." },
+            { label:"Close beaches and shellfish beds until it clears", effects:{health:8,happiness:-12,environment:0,gdp:-20},
+              fact:"This protects people from algal toxins, which can contaminate shellfish. But it treats the symptom: without cutting the runoff, blooms tend to return." },
+            { label:"Ignore it, blooms happen naturally", effects:{health:-16,happiness:-6,environment:-22,gdp:-4},
+              fact:"Blooms do occur naturally, but warm water plus nutrient runoff makes them larger and more toxic. Eating affected shellfish can make people seriously ill." }
+          ]
+        },
+        {
+          id:"cruise", sprite:"wave", title:"Cruise Ships Want to Dock",
+          desc:"A cruise line wants to bring giant ships into Saltmere every week. Shops are thrilled, but the harbor is shallow and the reef is close.",
+          choices:[
+            { label:"Accept with shore power and daily passenger caps", effects:{health:0,happiness:-6,environment:-2,gdp:6},
+              fact:"Ships idling in port burn fuel for hours. Plugging into shore power cuts that pollution, and caps keep the town from being overwhelmed. It costs infrastructure money." },
+            { label:"Welcome unlimited ships", effects:{health:-8,happiness:2,environment:-20,gdp:22},
+              fact:"Big money arrives fast, along with exhaust, wastewater and crowds. Overtourism can wear out the very scenery visitors came to see." },
+            { label:"Decline, and invest in small-scale eco-tourism", effects:{health:0,happiness:-4,environment:10,gdp:-14},
+              fact:"Smaller, slower tourism earns less per season but spreads money among local guides and businesses and puts far less stress on the reef." }
           ]
         }
       ]
@@ -955,6 +1041,30 @@
             { label:"Accept a quiet payment from the plant, say nothing", effects:{health:-20,happiness:-8,environment:-24,gdp:16},
               fact:"The plant manager makes an offer, you take it, and the paperwork quietly disappears. Nobody in town needs to know where the extra budget came from this month. What nobody can un-know, eventually, is that this oasis is the only reliable water this settlement has — poison the one water source a town depends on, and there's no quiet fix left for that." }
           ]
+        },
+        {
+          id:"solar", sprite:"sun", title:"Solar Farm Proposal",
+          desc:"A company wants to build a huge solar farm near Dustwell Basin. The desert is sunny enough to power the region, but the flat land they want is also home to fragile wildlife.",
+          choices:[
+            { label:"Build on the disturbed land around the old mine", effects:{health:4,happiness:-2,environment:10,gdp:-18},
+              fact:"Siting solar on already-damaged land avoids new habitat loss. It can cost more to prepare and connect, but it gets clean power with fewer trade-offs." },
+            { label:"Build on the untouched flat desert, it's cheapest", effects:{health:2,happiness:4,environment:-12,gdp:8},
+              fact:"Cheap and fast, but desert soil crusts and species like tortoises are slow to recover once graded. Clean energy can still carry an ecological cost." },
+            { label:"Reject it and keep running diesel generators", effects:{health:-12,happiness:-6,environment:-16,gdp:-8},
+              fact:"Diesel is reliable and familiar, but it means constant fumes and rising fuel bills, which hit both health and the budget." }
+          ]
+        },
+        {
+          id:"flood", sprite:"drop", spritePalette:{k:"#1f5f78",f:"#4a86c9"}, title:"Flash Flood on Baked Ground",
+          desc:"After years of drought, a sudden storm dumped a month of rain in an hour. The hard, dry ground couldn't absorb it, and a wall of water roared through the wash into town.",
+          choices:[
+            { label:"Build check dams and restore natural channels", effects:{health:2,happiness:-6,environment:12,gdp:-18},
+              fact:"Slowing floodwater lets it soak in and recharge the aquifer, which turns a disaster into a water supply. It takes time and labor to pay off." },
+            { label:"Pour a concrete channel to rush water out of town", effects:{health:6,happiness:4,environment:-10,gdp:-24},
+              fact:"It protects homes quickly, but it sends the water, and the flood risk, downstream, and in a drought-prone place it wastes precious water." },
+            { label:"Sandbag the worst spots and hope", effects:{health:-12,happiness:-10,environment:-4,gdp:-6},
+              fact:"It's cheap and fast, but sandbags only delay the water. Without a longer-term plan, the next flash flood hits just as hard." }
+          ]
         }
       ]
     }
@@ -1003,8 +1113,8 @@
      TITLE
   ============================================================ */
   document.getElementById("btn-start").addEventListener("click", ()=>{
-    buildBiomeGrid();
-    showScreen("screen-biome");
+    buildAvatarScreen();
+    showScreen("screen-avatar");
   });
   document.getElementById("btn-howto").addEventListener("click", ()=>{
     document.getElementById("howto-modal").classList.add("active");
@@ -1046,6 +1156,7 @@
   function startGame(biomeKey){
     state = newState(biomeKey);
     applyBiomeVisuals(biomeKey);
+    updateMayor();
     document.getElementById("round-total").textContent = ROUNDS_PER_GAME;
     updateStatsUI();
     showScreen("screen-game");
@@ -1205,7 +1316,7 @@
       iconPalette = { f:"#c0503f" };
     }
 
-    document.getElementById("end-icon").innerHTML = pixelSVG(iconKey, { size:56, paletteOverride:iconPalette });
+    document.getElementById("end-icon").innerHTML = avatarSVG(48) + " " + pixelSVG(iconKey, { size:56, paletteOverride:iconPalette });
     document.getElementById("end-title").textContent = title;
     document.getElementById("end-sub").textContent = sub;
 
@@ -1305,6 +1416,92 @@
      STATIC ICON INIT (elements present in the raw HTML that never
      get rebuilt — HUD labels, menu buttons, title screen row)
   ============================================================ */
+/* ============================================================
+     AVATAR — built from the same pixel-grid engine
+  ============================================================ */
+  const AV = {
+    skin:["#f6d5b5","#e8b98f","#c68e5f","#a0673f","#7a4a2b","#4f2f1c"],
+    hair:["#2b1d14","#6b3f1e","#c9a13a","#c0503f","#8a8a9a","#4a86c9"],
+    shirt:["#4a9d5f","#4a86c9","#c0503f","#d9a441","#8a5ac9","#2b2b2b"],
+    styles:["Short","Long","Spiky","Cap"],
+    accs:["None","Glasses","Leaf Crown"]
+  };
+  let av = { name:"Mayor", skin:1, hair:0, shirt:0, style:0, acc:0 };
+  try{ const sv = JSON.parse(localStorage.getItem("ecologic-avatar")); if(sv) av = Object.assign(av, sv); }catch(e){}
+
+  function avatarSVG(size){
+    const r = [
+      "..kkkkk..", ".khhhhhk.", ".khhhhhk.", ".ksssssk.", ".ksesesk.", ".ksmmmsk.", "..kkkkk..",
+      ".kccccck.", "kccccccck", "kskcccksk", "kskcccksk", ".kkcccckk", ".kppkppk.", ".kbbkbbk.", ".kkk.kkk."
+    ];
+    r[8] = "kccccccck"; r[11] = ".kcccccck";
+    if(av.style===1){ r[3]="khssssshk"; r[4]="khsesesh"+"k"; r[5]="khsmmmshk"; }
+    if(av.style===2){ r[0]=".k.k.k.k."; }
+    if(av.style===3){ r[1]=".kaaaaak."; r[2]="kaaaaaaak"; }
+    if(av.acc===1){
+      const put = (row, idxs, ch)=> row.split("").map((c,i)=> idxs.indexOf(i) >= 0 ? ch : c).join("");
+      r[3] = put(r[3], [2,3,4,5,6], "g");   // top rim + bridge
+      r[4] = put(r[4], [2,6], "g");         // frame sides, eyes stay visible
+      r[4] = put(r[4], [4], "s");
+    }
+    if(av.acc===2){ r[0] = ".l.lll.l."; }
+    SHAPES.avatar = { rows:r, palette:{ k:"#2b1d14", s:AV.skin[av.skin], h:AV.hair[av.hair], c:AV.shirt[av.shirt],
+      a:AV.shirt[av.shirt], e:"#2b1d14", m:"#8a3a2a", g:"#e2762f", l:"#4a9d5f", p:"#3a4a6a", b:"#5a3e2b" } };
+    return pixelSVG("avatar", { size:size });
+  }
+
+  function saveAvatar(){ try{ localStorage.setItem("ecologic-avatar", JSON.stringify(av)); }catch(e){} }
+
+  function updateMayor(){
+    document.getElementById("mayor").innerHTML = avatarSVG(46);
+    document.getElementById("mayor-name").textContent = (av.name || "Mayor") + " · ";
+  }
+
+  function buildAvatarScreen(){
+    const nameEl = document.getElementById("avatar-name");
+    nameEl.value = av.name;
+    nameEl.oninput = ()=>{ av.name = nameEl.value.trim() || "Mayor"; };
+    const defs = [
+      ["Skin","skin",AV.skin],["Hair","hair",AV.hair],["Style","style",AV.styles],
+      ["Shirt","shirt",AV.shirt],["Extra","acc",AV.accs]
+    ];
+    const wrap = document.getElementById("avatar-opts");
+    wrap.innerHTML = "";
+    defs.forEach(d=>{
+      const row = document.createElement("div");
+      row.className = "av-row";
+      row.innerHTML = '<span class="av-label">'+d[0]+'</span>';
+      d[2].forEach((v,i)=>{
+        const b = document.createElement("button");
+        const isColor = v.charAt(0) === "#";
+        b.className = "av-opt" + (isColor ? " sw" : "") + (av[d[1]]===i ? " sel" : "");
+        if(isColor) b.style.background = v; else b.textContent = v;
+        b.setAttribute("aria-label", d[0]+" "+(i+1));
+        b.onclick = ()=>{ av[d[1]] = i; refreshAvatar(); };
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    });
+    refreshAvatar();
+  }
+  function refreshAvatar(){
+    document.getElementById("avatar-preview").innerHTML = avatarSVG(120);
+    const defs = ["skin","hair","style","shirt","acc"];
+    document.querySelectorAll("#avatar-opts .av-row").forEach((row,ri)=>{
+      row.querySelectorAll(".av-opt").forEach((b,i)=> b.classList.toggle("sel", av[defs[ri]]===i));
+    });
+  }
+  document.getElementById("btn-av-random").addEventListener("click", ()=>{
+    const rnd = n => Math.floor(Math.random()*n);
+    av.skin=rnd(6); av.hair=rnd(6); av.shirt=rnd(6); av.style=rnd(4); av.acc=rnd(3);
+    refreshAvatar();
+  });
+  document.getElementById("btn-av-go").addEventListener("click", ()=>{
+    saveAvatar();
+    buildBiomeGrid();
+    showScreen("screen-biome");
+  });
+
   function initStaticIcons(){
     STAT_KEYS.forEach(k=>{
       const el = document.getElementById("icon-"+k);
