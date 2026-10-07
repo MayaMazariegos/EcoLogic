@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoLogic — Mayor of the Wild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ui-dark:#2b1d14;
+    --ui-mid:#6b4a30;
+    --ui-light:#c9a876;
+    --ui-parchment:#f4e9cf;
+    --ui-ink:#2b1d14;
+    --good:#4a9d5f;
+    --bad:#c0503f;
+    --warn:#d9a441;
+    --sky-1:#87c9d4; --sky-2:#c9e9d0;
+    --ground-1:#5a8f4f; --ground-2:#3f6b3a;
+    --accent:#e2762f;
+    --hut:#8a5a3b; --hut-roof:#c0503f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'VT323', monospace;
+    font-size:22px;
+    background:#1a120c;
+    color:var(--ui-ink);
+    overflow:hidden;
+    -webkit-font-smoothing:none;
+  }
+  .pixel{ font-family:'Press Start 2P', monospace; letter-spacing:0.5px; }
+
+  #app{ position:relative; width:100vw; height:100vh; overflow:hidden; }
+
+  .screen{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s ease;
+  }
+  .screen.active{ opacity:1; pointer-events:auto; }
+
+  /* ---------- Pixel panel (NES-style bevel) ---------- */
+  .panel{
+    background:var(--ui-parchment);
+    border:4px solid var(--ui-dark);
+    box-shadow:
+      inset 0 0 0 3px var(--ui-light),
+      6px 6px 0 rgba(0,0,0,.35);
+    padding:20px 24px;
+  }
+  .btn{
+    font-family:'Press Start 2P', monospace;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--ui-parchment);
+    background:var(--ui-mid);
+    border:3px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 4px 4px 0 rgba(0,0,0,.35);
+    padding:12px 18px;
+    cursor:pointer;
+    text-align:left;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{ transform:translate(-2px,-2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 6px 6px 0 rgba(0,0,0,.35); background:var(--accent); }
+  .btn:active{ transform:translate(1px,1px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 2px 2px 0 rgba(0,0,0,.35); }
+  .btn.primary{ background:var(--accent); }
+  .btn:disabled{ opacity:.5; cursor:default; transform:none; }
+  .btn i, .icon-btn i{ margin-right:4px; }
+
+  /* ================= TITLE ================= */
+  #screen-title{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
+  .title-logo{
+    font-family:'Press Start 2P', monospace;
+    font-size:clamp(38px, 8vw, 76px);
+    color:#eadfb4;
+    text-shadow: 4px 4px 0 #2b1d14, 0 0 24px rgba(226,118,47,.5);
+    text-align:center;
+    margin:0;
+  }
+  .title-sub{
+    font-size:22px; color:#bfe3b0; margin-top:6px; text-align:center;
+    max-width:560px; line-height:1.4;
+  }
+  .title-icon-row{ display:flex; gap:18px; margin:14px 0 6px; align-items:flex-end; justify-content:center; }
+  .title-earth-logo{ display:inline-block; animation:bob 2.6s ease-in-out infinite; filter:drop-shadow(3px 4px 0 rgba(0,0,0,.35)); }
+  .title-buttons{ display:flex; gap:14px; margin-top:24px; flex-wrap:wrap; justify-content:center; }
+
+  #howto-modal{
+    position:absolute; inset:0; background:rgba(10,8,5,.82);
+    display:none; align-items:center; justify-content:center; z-index:50;
+  }
+  #howto-modal.active{ display:flex; }
+  #howto-modal .panel{ max-width:560px; max-height:80vh; overflow:auto; }
+  #howto-modal h2{ font-family:'Press Start 2P'; font-size:16px; margin-top:0;}
+  #howto-modal p{ line-height:1.5; font-size:21px;}
+  #howto-modal ul{ line-height:1.5; padding-left:22px;}
+
+  #confirm-modal{
+    position:absolute; inset:0; background:rgba(10,8,5,.82);
+    display:none; align-items:center; justify-content:center; z-index:70;
+  }
+  #confirm-modal.active{ display:flex; }
+  #confirm-modal .panel{ max-width:420px; text-align:center; }
+  #confirm-modal .title-buttons{ justify-content:center; }
+
+  #info-modal{
+    position:absolute; inset:0; background:rgba(10,8,5,.82);
+    display:none; align-items:center; justify-content:center; z-index:70;
+  }
+  #info-modal.active{ display:flex; }
+  #info-modal .panel{ max-width:480px; max-height:80vh; overflow:auto; text-align:center; }
+  #info-modal h2{ font-family:'Press Start 2P'; font-size:14px; margin:0 0 16px; line-height:1.5; }
+  #info-modal p{ font-size:25px; line-height:1.3; text-align:left; margin:0 0 18px; }
+
+  .event-title-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; }
+  .info-btn{
+    flex-shrink:0;
+    width:26px; height:26px; border-radius:50%;
+    font-family:'Press Start 2P', monospace; font-size:13px;
+    color:var(--ui-parchment); background:var(--ui-mid);
+    border:3px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 2px 2px 0 rgba(0,0,0,.35);
+    cursor:pointer; line-height:1; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:transform .08s ease;
+  }
+  .info-btn:hover{ transform:translate(-1px,-1px); background:var(--accent); }
+  .info-btn:active{ transform:translate(1px,1px); }
+
+  /* ================= BIOME SELECT ================= */
+  #screen-biome{ background:#20281c; }
+  .biome-heading{ font-family:'Press Start 2P'; font-size:18px; color:#f4e9cf; margin-bottom:24px; text-align:center;}
+  .biome-grid{ display:flex; gap:20px; flex-wrap:wrap; justify-content:center; max-width:920px; padding:0 20px;}
+  .biome-card{
+    width:250px; cursor:pointer; border:4px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 3px var(--ui-light), 6px 6px 0 rgba(0,0,0,.4);
+    transition:transform .12s ease;
+    background:var(--ui-parchment);
+  }
+  .biome-card:hover{ transform:translateY(-6px); }
+  .biome-preview{ height:110px; position:relative; overflow:hidden; border-bottom:4px solid var(--ui-dark);}
+  .biome-card-body{ padding:12px 14px; }
+  .biome-card-body h3{ font-family:'Press Start 2P'; font-size:13px; margin:0 0 8px; display:flex; align-items:center; gap:6px; }
+  .biome-card-body p{ margin:0; font-size:19px; line-height:1.3; color:#4a3626;}
+
+  /* mini scene previews built from gradients */
+  .prev-forest{ background:linear-gradient(#bfe4dd 0%, #bfe4dd 55%, #4f7d43 55%, #2f5528 100%);}
+  .prev-coastal{ background:linear-gradient(#bcdff0 0%, #bcdff0 45%, #3f8fae 45%, #1f5f78 100%);}
+  .prev-desert{ background:linear-gradient(#f6d99b 0%, #f6d99b 55%, #d9a441 55%, #b9762a 100%);}
+  .prev-rainforest{ background:linear-gradient(#bfe8d4 0%, #bfe8d4 50%, #2f6b3a 50%, #1a3d22 100%);}
+  .prev-swamp{ background:linear-gradient(#c9d9c0 0%, #c9d9c0 50%, #5a6b3f 50%, #3a4a28 100%);}
+  .biome-preview-row{ position:absolute; bottom:4px; left:0; right:0; display:flex; justify-content:center; align-items:flex-end; gap:8px; }
+
+  /* ================= GAME SCREEN ================= */
+  #screen-game{ background:#20281c; }
+  #game-wrap{ width:100%; height:100%; display:flex; flex-direction:column; align-items:center; padding:14px; gap:10px; }
+
+  /* HUD */
+  #hud{
+    width:min(920px, 96vw);
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between;
+    background:var(--ui-dark); border:4px solid #000; padding:10px 14px;
+  }
+  .stat{ flex:1 1 190px; min-width:150px; }
+  .stat-label{ display:flex; justify-content:space-between; font-family:'Press Start 2P'; font-size:9px; color:#f4e9cf; margin-bottom:4px;}
+  .stat-name{ display:inline-flex; align-items:center; gap:5px; }
+  .stat-bar-track{ height:14px; background:#0e0a06; border:2px solid #000; position:relative; }
+  .stat-bar-fill{ height:100%; width:70%; transition:width .5s ease, background-color .5s ease; }
+  .stat.health .stat-bar-fill{ background:#c0503f; }
+  .stat.happiness .stat-bar-fill{ background:#d9a441; }
+  .stat.environment .stat-bar-fill{ background:#4a9d5f; }
+  .stat.gdp .stat-bar-fill{ background:#4a86c9; }
+
+  #round-track{ font-family:'Press Start 2P'; font-size:11px; color:#f4e9cf; }
+
+  /* Game controls (menu / pause / restart) */
+  #game-controls{
+    width:min(920px, 96vw);
+    display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;
+    margin-bottom:-2px;
+  }
+  .icon-btn{
+    font-family:'Press Start 2P', monospace;
+    font-size:13px;
+    color:var(--ui-parchment);
+    background:var(--ui-mid);
+    border:3px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 3px 3px 0 rgba(0,0,0,.35);
+    padding:8px 10px;
+    cursor:pointer;
+    line-height:1;
+    transition:transform .08s ease;
+    display:inline-flex; align-items:center;
+  }
+  .icon-btn:hover{ transform:translate(-1px,-1px); background:var(--accent); }
+  .icon-btn:active{ transform:translate(1px,1px); }
+
+  /* Pause overlay */
+  #pause-overlay{
+    position:absolute; inset:0; background:rgba(10,8,5,.85);
+    display:none; align-items:center; justify-content:center; z-index:60;
+    flex-direction:column;
+  }
+  #pause-overlay.active{ display:flex; }
+  #pause-overlay .panel{ text-align:center; min-width:260px; }
+  #pause-overlay h2{ font-family:'Press Start 2P'; font-size:18px; margin:0 0 18px; color:var(--ui-dark); }
+  #pause-overlay .title-buttons{ flex-direction:column; align-items:stretch; }
+  #pause-overlay .btn{ text-align:center; justify-content:center; }
+
+  /* Scene */
+  #scene{
+    width:min(920px, 96vw); height:190px; position:relative; overflow:hidden;
+    border:4px solid #000; flex-shrink:0;
+  }
+  #scene .sky{ position:absolute; inset:0; }
+  #scene .hills{ position:absolute; left:0; right:0; bottom:38%; height:26%; overflow:hidden; }
+  #scene .hills svg{ position:absolute; bottom:0; left:0; width:100%; height:100%; }
+  #scene .ground{ position:absolute; left:0; right:0; bottom:0; height:42%; overflow:hidden; }
+  #scene .river{ position:absolute; left:0; right:0; bottom:6%; height:20%; }
+  #scene .river svg{ display:block; width:100%; height:100%; }
+  #scene .sun{ position:absolute; top:14px; right:34px; width:46px; height:46px; border-radius:50%; background:#f6d24a; box-shadow:0 0 30px rgba(246,210,74,.7);}
+  #scene .clouds{ position:absolute; top:0; left:0; right:0; height:60%; overflow:hidden; pointer-events:none; }
+  #scene .clouds .cloud{ position:absolute; opacity:.9; animation:drift-cloud linear infinite; }
+  #scene .birds{ position:absolute; top:8%; left:0; right:0; height:30%; overflow:hidden; pointer-events:none; }
+  #scene .birds .bird{ position:absolute; animation:drift-bird linear infinite; }
+  @keyframes drift-cloud{ from{ transform:translateX(-60px); } to{ transform:translateX(calc(100% + 60px)); } }
+  @keyframes drift-bird{
+    0%{ transform:translate(-30px,0); }
+    50%{ transform:translate(50vw,-10px); }
+    100%{ transform:translate(calc(100% + 30px),0); }
+  }
+  #scene .decor-row{ position:absolute; bottom:6px; left:0; right:0; display:flex; justify-content:space-evenly; align-items:flex-end; }
+  #scene .huts-row{ position:absolute; bottom:36%; left:0; right:0; display:flex; justify-content:space-evenly; align-items:flex-end; padding:0 4px; }
+  #scene .huts-row .house{ display:inline-block; }
+  #scene .huts-row .house.back{ opacity:.82; filter:brightness(.88); transform:translateY(6px); }
+  #scene .event-badge{
+    position:absolute; top:10px; left:10px;
+    filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4));
+    animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-6px);} }
+
+  /* Dialogue box */
+  #dialogue{ width:min(920px,96vw); flex:1; display:flex; flex-direction:column; min-height:0; }
+  .panel#dialogue-panel{ flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  #choice-view{ display:flex; flex-direction:column; min-height:0; flex:1; gap:14px; }
+  .event-title-row{ padding-bottom:12px; border-bottom:3px dashed rgba(60,40,20,.25); }
+  #event-title{ font-family:'Press Start 2P'; font-size:17px; line-height:1.4; margin:0; color:var(--ui-dark);}
+  #event-desc{ font-size:25px; line-height:1.25; margin:0; flex-shrink:0; max-width:780px; }
+  #choice-list{ display:flex; flex-direction:column; gap:12px; overflow-y:auto; padding:2px 6px 6px 2px; counter-reset:opt; }
+  #choice-list .btn{
+    counter-increment:opt;
+    display:flex; align-items:center; gap:14px; text-align:left;
+    font-family:'VT323', monospace; font-size:24px; line-height:1.15; letter-spacing:0;
+    padding:12px 16px; background:var(--ui-parchment); color:var(--ui-dark);
+    border:4px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 3px var(--ui-light), 4px 4px 0 rgba(0,0,0,.3);
+    transition:transform .08s ease, background .12s ease;
+  }
+  #choice-list .btn::before{
+    content:counter(opt, upper-alpha);
+    flex-shrink:0; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center;
+    font-family:'Press Start 2P'; font-size:13px; color:#fff; background:var(--ui-mid);
+    border:3px solid var(--ui-dark);
+  }
+  #choice-list .btn:hover{ background:#fff3da; transform:translate(-2px,-2px); }
+  #choice-list .btn:hover::before{ background:var(--accent); }
+  #choice-list .btn:active{ transform:translate(2px,2px); }
+
+  #outcome-panel{ display:none; flex:1; flex-direction:column; min-height:0; gap:14px; overflow-y:auto; padding-right:2px; }
+  #outcome-panel.active{ display:flex; }
+
+  .outcome-card{
+    background:var(--ui-parchment);
+    border:4px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 3px var(--ui-light), 4px 4px 0 rgba(0,0,0,.3);
+    padding:16px 18px;
+    flex-shrink:0;
+  }
+  .outcome-choice-card #outcome-title{ font-family:'VT323', monospace; font-weight:normal; font-size:22px; margin:0 0 8px; color:var(--ui-dark); line-height:1.1; }
+  #outcome-deltas{ display:flex; gap:10px; flex-wrap:wrap; }
+  .delta-chip{
+    font-family:'Press Start 2P', monospace;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    min-width:88px; flex:1; padding:7px 8px 6px; gap:3px;
+    border:2px solid var(--ui-dark);
+    box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+  }
+  .delta-chip .delta-val{ font-size:16px; }
+  .delta-chip .delta-label{ font-size:8px; letter-spacing:.5px; opacity:.8; text-transform:uppercase; }
+  .delta-chip.pos{ background:#cfe9c8; color:#245c2e; }
+  .delta-chip.neg{ background:#f0c9c2; color:#7a2a1f; }
+  .delta-chip.zero{ background:#e6ddc4; color:#4a3626; }
+
+  .outcome-fact-card{ overflow:visible; flex:0 0 auto; min-height:140px; scrollbar-color:var(--ui-mid) transparent; scrollbar-width:thin; }
+  .outcome-fact-card .fact-label{ margin-bottom:8px !important; }
+  .outcome-fact-card .fact-label{
+    font-family:'Press Start 2P'; font-size:10px; color:#fff; background:var(--accent);
+    display:inline-block; padding:5px 10px; margin-bottom:12px;
+    box-shadow:2px 2px 0 rgba(0,0,0,.3);
+  }
+  #outcome-fact-text{ font-size:20px; line-height:1.25; margin:0; }
+  #outcome-fact-text .fact-head{ display:block; font-size:23px; line-height:1.15; color:var(--ui-dark); margin-bottom:6px; }
+  #outcome-fact-text .fact-para{ display:block; margin-top:6px; color:#4a3626; }
+
+  #outcome-panel .outcome-choice-card{ margin-top:auto; }
+  #outcome-panel #btn-continue{ margin-top:4px; margin-bottom:auto; min-height:52px; position:sticky; bottom:0; z-index:2; box-shadow:0 -10px 0 var(--ui-parchment), 4px 4px 0 rgba(0,0,0,.3); flex-shrink:0; padding:16px; font-size:15px; }
+
+  /* ================= END SCREEN ================= */
+  #screen-end{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
+  #end-icon{ display:flex; justify-content:center; margin-bottom:6px; }
+  #end-title{ font-family:'Press Start 2P'; font-size:clamp(16px,3vw,26px); color:#eadfb4; text-align:center; margin-bottom:4px; text-shadow:3px 3px 0 #000;}
+  #end-sub{ font-size:22px; color:#bfe3b0; text-align:center; margin-bottom:18px; max-width:600px; }
+  .end-stats{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; width:min(700px,92vw); }
+  #end-recap{ width:min(700px,92vw); max-height:220px; overflow-y:auto; margin-bottom:18px; }
+  #end-recap .panel{ text-align:left; }
+  #end-recap h3{ font-family:'Press Start 2P'; font-size:12px; margin-top:0; }
+  #end-recap ul{ padding-left:20px; margin:0; line-height:1.4; font-size:19px; list-style:none; }
+  #end-recap li{ margin-bottom:12px; }
+  .recap-icon{ display:inline-block; vertical-align:middle; margin-right:4px; }
+
+  /* ================= CAMPAIGN: LEVEL UP ================= */
+  #screen-levelup{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
+  #levelup-panel{ width:min(680px,94vw); max-height:92vh; overflow:auto; text-align:center; }
+  #levelup-panel h2{ font-family:'Press Start 2P'; font-size:16px; margin:0 0 8px; }
+  #levelup-sub{ font-size:22px; margin:0 0 10px; }
+  #levelup-panel h3{ font-family:'Press Start 2P'; font-size:11px; margin:18px 0 8px; text-align:left; }
+  .levelup-opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+  .levelup-card{
+    font-family:'VT323', monospace; font-size:20px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:14px 8px;
+    background:var(--ui-light); border:3px solid var(--ui-dark); cursor:pointer;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.3);
+  }
+  .levelup-card b{ font-family:'Press Start 2P'; font-size:10px; margin-top:4px; }
+  .levelup-card span{ line-height:1.25; }
+  .levelup-card.sel{ outline:3px solid var(--accent); outline-offset:1px; background:#fff3da; }
+  .levelup-boost{
+    font-family:'VT323', monospace; font-size:14px; margin-top:2px;
+    padding:2px 8px; border-radius:10px; background:#dff0d8; color:#2f5d34;
+    border:2px solid #2f5d34;
+  }
+  .levelup-boost-rec{ background:#ffe9b0; color:#7a4a00; border-color:#7a4a00; }
+
+  .world-strip-label{ font-family:'Press Start 2P'; font-size:10px; margin:14px 0 6px; text-align:left; color:var(--accent); }
+  #world-strip, #campaign-end-world{ display:flex; flex-direction:column; gap:8px; align-items:flex-start; margin-bottom:6px; }
+  .world-zones, .world-buildings{ display:flex; gap:10px; flex-wrap:wrap; }
+  .world-tile, .world-chip{
+    display:flex; align-items:center; gap:6px;
+    background:var(--ui-light); border:2px solid var(--ui-dark);
+    padding:4px 8px; font-size:15px; font-family:'VT323', monospace;
+  }
+
+  /* ================= CAMPAIGN END ================= */
+  #screen-campaign-end{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
+  #campaign-end-icon{ display:flex; justify-content:center; gap:8px; margin-bottom:6px; }
+  #campaign-end-title{ font-family:'Press Start 2P'; font-size:clamp(16px,3vw,26px); color:#eadfb4; text-align:center; margin-bottom:4px; text-shadow:3px 3px 0 #000; }
+  #campaign-end-sub{ font-size:22px; color:#bfe3b0; text-align:center; margin-bottom:6px; max-width:600px; }
+  .campaign-end-level{ font-family:'Press Start 2P'; font-size:13px; color:#eadfb4; margin:-2px 0 16px; text-align:center; }
+  #campaign-end-world{ width:min(700px,92vw); margin-bottom:12px; align-items:center; }
+  #campaign-end-world .world-zones, #campaign-end-world .world-buildings{ justify-content:center; }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-thumb{ background:var(--ui-mid); border:2px solid var(--ui-dark); }
+  ::-webkit-scrollbar-track{ background:transparent; }
+
+  a.hidden-link{ display:none; }
+
+  @media (max-width:640px){
+    body{ font-size:19px; }
+    #scene{ height:150px; }
+    .stat{ flex:1 1 46%; }
+  }
+
+  /* ---- Avatar ---- */
+  #screen-avatar{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
+  #avatar-panel{ width:min(560px,94vw); max-height:94vh; overflow:auto; text-align:center; }
+  #avatar-panel h2{ font-family:'Press Start 2P'; font-size:15px; margin:0 0 12px; }
+  #avatar-preview{ display:inline-block; padding:10px 26px; background:linear-gradient(#bfe4dd 60%,#4f7d43 60%); border:4px solid var(--ui-dark); margin-bottom:10px; }
+  #avatar-name{ font-family:'VT323',monospace; font-size:24px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 10px; }
+  .av-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:8px; }
+  .av-label{ font-family:'Press Start 2P'; font-size:9px; width:78px; text-align:right; }
+  .av-opt{ font-family:'Press Start 2P'; font-size:9px; padding:6px 8px; border:3px solid var(--ui-dark); background:var(--ui-light); cursor:pointer; }
+  .av-opt.sw{ width:26px; height:26px; padding:0; }
+  .av-opt.sel{ outline:3px solid var(--accent); outline-offset:1px; }
+
+  #screen-town{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
+  #town-panel{ width:min(480px,94vw); text-align:center; }
+  #town-panel h2{ font-family:'Press Start 2P'; font-size:15px; margin:0 0 10px; }
+  .town-sub{ font-size:19px; margin:0 0 14px; line-height:1.4; }
+  #town-flag-preview{ display:inline-block; padding:8px 20px; background:linear-gradient(#bfe4dd 60%,#4f7d43 60%); border:4px solid var(--ui-dark); margin-bottom:12px; }
+  #town-name{ font-family:'VT323',monospace; font-size:24px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 12px; }
+
+  #mayor{
+    position:absolute; bottom:8px; left:50%; z-index:2;
+    transform-origin:bottom center;
+    animation: mayor-idle 2.4s ease-in-out infinite;
+  }
+  @keyframes mayor-idle{
+    0%, 100%{ transform:translateX(-50%) translateY(0) rotate(0deg); }
+    25%{ transform:translateX(-50%) translateY(-2px) rotate(-2deg); }
+    50%{ transform:translateX(-50%) translateY(0) rotate(0deg); }
+    75%{ transform:translateX(-50%) translateY(-1px) rotate(2deg); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE SCREEN ============ -->
+  <section id="screen-title" class="screen active">
+    <h1 class="title-logo">EcoLogic</h1>
+    <div class="title-icon-row" id="title-icon-row"></div>
+    <p class="title-sub">You're the newly elected Mayor. Your village's fate — its people, its happiness, its land, and its economy — is in your hands. Every disaster has trade-offs. There is no perfect choice.</p>
+    <div class="title-buttons">
+      <button class="btn primary" id="btn-start">▶ Quick Play</button>
+      <button class="btn" id="btn-campaign">🏛 Campaign Mode</button>
+      <button class="btn" id="btn-howto">? How to Play</button>
+    </div>
+  </section>
+
+  <div id="howto-modal">
+    <div class="panel">
+      <h2>How to Play</h2>
+      <p><b>Quick Play:</b> pick one biome for your village. Over several rounds, ecological disasters will strike — an oil spill, a wildfire, a drought.</p>
+      <p><b>Campaign Mode:</b> found a town starting in the forest, and keep it running for as many levels as you can. After each level you choose a new biome to expand your town into and a building to add to your skyline — some buildings bring their own follow-up scenarios later on.</p>
+      <ul>
+        <li>Each disaster gives you 2–3 response options.</li>
+        <li>Every option trades off <b>Health</b>, <b>Happiness</b>, <b>Environment</b>, and <b>GDP</b> — none are free, and even the "responsible" choice always costs you something.</li>
+        <li>Keep all four stats above zero or your town collapses.</li>
+        <li>Click the <b>?</b> next to any scenario if you want the background on what's really going on.</li>
+        <li>After each choice, you'll learn the real story behind it.</li>
+        <li>Design your own Mayor before you begin — they will stand in your village and sign your legacy.</li>
+      </ul>
+      <button class="btn primary" id="btn-close-howto">Got it</button>
+    </div>
+  </div>
+
+  <!-- ============ AVATAR ============ -->
+  <section id="screen-avatar" class="screen">
+    <div class="panel" id="avatar-panel">
+      <h2>Create Your Mayor</h2>
+      <div id="avatar-preview"></div>
+      <input id="avatar-name" maxlength="14" placeholder="Mayor name" aria-label="Mayor name">
+      <div id="avatar-opts"></div>
+      <div class="title-buttons" style="justify-content:center">
+        <button class="btn" id="btn-av-random">Randomize</button>
+        <button class="btn primary" id="btn-av-go">Continue ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOWN FOUNDING (campaign) ============ -->
+  <section id="screen-town" class="screen">
+    <div class="panel" id="town-panel">
+      <h2>Found Your Town</h2>
+      <p class="town-sub">You'll start in the forest and choose where to expand from there.</p>
+      <div id="town-flag-preview"></div>
+      <input id="town-name" maxlength="18" placeholder="Town name" aria-label="Town name">
+      <div id="town-flag-opts" class="av-row"></div>
+      <div class="title-buttons" style="justify-content:center">
+        <button class="btn primary" id="btn-town-go">Found the Town ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BIOME SELECT ============ -->
+  <section id="screen-biome" class="screen">
+    <button class="icon-btn" id="btn-biome-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">⌂ Menu</button>
+    <h2 class="biome-heading">Choose Your Village's Biome</h2>
+    <div class="biome-grid" id="biome-grid"></div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="screen-game" class="screen">
+    <div id="game-wrap">
+      <div id="game-controls">
+        <button class="icon-btn" id="btn-pause" title="Pause">⏸ Pause</button>
+        <button class="icon-btn" id="btn-restart" title="Restart">↺ Restart</button>
+        <button class="icon-btn" id="btn-menu" title="Main Menu"><i id="icon-menu-house"></i>Menu</button>
+      </div>
+      <div id="hud">
+        <div class="stat health">
+          <div class="stat-label"><span class="stat-name"><i id="icon-health"></i>Health</span><span id="val-health">70</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-health"></div></div>
+        </div>
+        <div class="stat happiness">
+          <div class="stat-label"><span class="stat-name"><i id="icon-happiness"></i>Happiness</span><span id="val-happiness">70</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-happiness"></div></div>
+        </div>
+        <div class="stat environment">
+          <div class="stat-label"><span class="stat-name"><i id="icon-environment"></i>Environment</span><span id="val-environment">70</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-environment"></div></div>
+        </div>
+        <div class="stat gdp">
+          <div class="stat-label"><span class="stat-name"><i id="icon-gdp"></i>GDP</span><span id="val-gdp">70</span></div>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-gdp"></div></div>
+        </div>
+      </div>
+
+      <div id="round-track"><span id="mayor-name"></span>ROUND <span id="round-num">1</span> / <span id="round-total">4</span></div>
+
+      <div id="scene">
+        <div class="sky"></div>
+        <div class="hills" id="hills"></div>
+        <div class="clouds" id="clouds"></div>
+        <div class="birds" id="birds"></div>
+        <div class="sun"></div>
+        <div class="huts-row" id="huts-row"></div>
+        <div class="ground">
+          <div class="river" id="river"></div>
+        </div>
+        <div class="decor-row" id="decor-row"></div>
+        <div class="event-badge" id="event-badge"></div>
+        <div id="mayor"></div>
+      </div>
+
+      <div id="dialogue">
+        <div class="panel" id="dialogue-panel">
+          <div id="choice-view">
+            <h3 class="event-title-row">
+              <span id="event-title">Event Title</span>
+              <button class="info-btn" id="btn-event-info" title="What does this mean?" aria-label="Explain this scenario">?</button>
+            </h3>
+            <p id="event-desc">Event description goes here.</p>
+            <div id="choice-list"></div>
+          </div>
+          <div id="outcome-panel">
+            <div class="outcome-card outcome-choice-card">
+              <h3 id="outcome-title">You chose: ...</h3>
+              <div id="outcome-deltas"></div>
+            </div>
+            <div class="outcome-card outcome-fact-card">
+              <span class="fact-label">Why It Matters</span>
+              <p id="outcome-fact-text"></p>
+            </div>
+            <button class="btn primary" id="btn-continue">Continue ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause overlay (lives inside #app so it can sit over the game screen) -->
+  <div id="pause-overlay">
+    <div class="panel">
+      <h2>⏸ Paused</h2>
+      <div class="title-buttons">
+        <button class="btn primary" id="btn-resume">▶ Resume</button>
+        <button class="btn" id="btn-pause-restart">↺ Restart Village</button>
+        <button class="btn" id="btn-pause-menu"><i id="icon-pausemenu-house"></i>Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic confirm modal, reused by restart / menu -->
+  <div id="confirm-modal">
+    <div class="panel">
+      <h2 id="confirm-text" class="pixel" style="font-size:14px; margin:0 0 18px; line-height:1.5;">Are you sure?</h2>
+      <div class="title-buttons">
+        <button class="btn primary" id="btn-confirm-yes">Yes</button>
+        <button class="btn" id="btn-confirm-no">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="info-modal">
+    <div class="panel">
+      <h2 id="info-modal-title">What's going on?</h2>
+      <p id="info-modal-text">Explanation goes here.</p>
+      <button class="btn primary" id="btn-close-info">Got it</button>
+    </div>
+  </div>
+
+  <!-- ============ END SCREEN ============ -->
+  <section id="screen-end" class="screen">
+    <div id="end-icon"></div>
+    <h2 id="end-title">Village Outcome</h2>
+    <p id="end-sub">Here's how your term as Mayor played out.</p>
+    <div class="end-stats" id="end-stats"></div>
+    <div id="end-recap">
+      <div class="panel">
+        <h3>What You Learned</h3>
+        <ul id="recap-list"></ul>
+      </div>
+    </div>
+    <div class="title-buttons">
+      <button class="btn primary" id="btn-play-again">↺ Play Again</button>
+      <button class="btn" id="btn-new-biome">New Biome</button>
+      <button class="btn" id="btn-end-menu">⌂ Menu</button>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL UP (campaign) ============ -->
+  <section id="screen-levelup" class="screen">
+    <div class="panel" id="levelup-panel">
+      <h2 id="levelup-title">Level 1 Complete!</h2>
+      <p id="levelup-sub">Your town made it through another round of challenges.</p>
+
+      <div class="world-strip-label">Your World So Far</div>
+      <div id="world-strip"></div>
+
+      <div id="levelup-zone-section">
+        <h3>Choose where to expand</h3>
+        <div id="levelup-zone-opts" class="levelup-opts"></div>
+      </div>
+
+      <div id="levelup-building-section">
+        <h3>Choose what to build</h3>
+        <div id="levelup-building-opts" class="levelup-opts"></div>
+      </div>
+
+      <div class="title-buttons" style="justify-content:center">
+        <button class="btn primary" id="btn-levelup-continue">Continue ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAMPAIGN END ============ -->
+  <section id="screen-campaign-end" class="screen">
+    <div id="campaign-end-icon"></div>
+    <h2 id="campaign-end-title">Your Town Has Fallen</h2>
+    <p id="campaign-end-sub">Here's how far you got.</p>
+    <p id="campaign-end-level" class="campaign-end-level"></p>
+    <div class="end-stats" id="campaign-end-stats"></div>
+    <div class="world-strip-label">Your World</div>
+    <div id="campaign-end-world"></div>
+    <div id="end-recap">
+      <div class="panel">
+        <h3>Your Last Few Decisions</h3>
+        <ul id="campaign-end-recap"></ul>
+      </div>
+    </div>
+    <div class="title-buttons">
+      <button class="btn primary" id="btn-campaign-again">↺ Try Again</button>
+      <button class="btn" id="btn-campaign-end-menu">⌂ Menu</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     PIXEL-ART SPRITE ENGINE
+     Every sprite is a grid of characters mapped to hex colors via
+     a per-shape palette, rendered as crisp, non-antialiased <rect>
+     tiles in an inline SVG. '.' is transparent. No emoji anywhere.
+  ============================================================ */
+  const SHAPES = {
+    // ---- stat / UI icons (7x7) ----
+    heart: { rows:[
+      ".kk.kk.",
+      "kffkffk",
+      "kfffffk",
+      "kfffffk",
+      ".kfffk.",
+      "..kfk..",
+      "...k..."
+    ], palette:{ k:"#2b1d14", f:"#c0503f" } },
+
+    smiley: { rows:[
+      ".kkkkk.",
+      "kfffffk",
+      "kfkfkfk",
+      "kfffffk",
+      "kfkkkfk",
+      "kfffffk",
+      ".kkkkk."
+    ], palette:{ k:"#2b1d14", f:"#d9a441" } },
+
+    leaf: { rows:[
+      "...kk..",
+      "..kffk.",
+      ".kfffk.",
+      "kfffffk",
+      ".kfffk.",
+      "..kfvk.",
+      "...kk.."
+    ], palette:{ k:"#1f3a1f", f:"#4a9d5f", v:"#2f5528" } },
+
+    coin: { rows:[
+      ".kkkkk.",
+      "kfffffk",
+      "kfsfffk",
+      "kffkffk",
+      "kfffffk",
+      "kfffffk",
+      ".kkkkk."
+    ], palette:{ k:"#7a5a1f", f:"#d9a441", s:"#f4e9cf" } },
+
+    housemini: { rows:[
+      "...k...",
+      "..kfk..",
+      ".kfffk.",
+      "kfffffk",
+      "kfffffk",
+      "kkkkkkk"
+    ], palette:{ k:"#2b1d14", f:"#f4e9cf" } },
+
+    // ---- logo ----
+    earth: { rows:[
+      ".....kkkkkkkk.....",
+      "....kooowwoook....",
+      "...koooooggoook...",
+      "..koooooggggocck..",
+      ".kooooooggggggcok.",
+      ".kooggooogggogook.",
+      ".kogggooooooooook.",
+      ".koggggoooooooook.",
+      ".koogggoooooooook.",
+      ".kooggooooggooook.",
+      ".kooooooogggooook.",
+      ".koooooooogoooook.",
+      "..kooooooooooook..",
+      "...kooooooooook...",
+      "....kooowwoook....",
+      ".....kkkkkkkk....."
+    ], palette:{ k:"#1a3a4a", o:"#5fa8d9", g:"#5fae5a", w:"#f4f9fb", c:"#eaf7fb" } },
+
+    // ---- scenery ----
+    flagbanner: { rows:[
+      "k........",
+      "kfffff...",
+      "kfffff...",
+      "kfff.....",
+      "k........",
+      "k........",
+      "k........",
+      "k........",
+      "kkk......"
+    ], palette:{ k:"#5a3e2b", f:"#4a9d5f" } },
+
+    cloud: { rows:[
+      ".....kkk.....",
+      "...kkfffkk...",
+      "..kfffffffk..",
+      ".kfffffffffk.",
+      "kkkkkkkkkkkkk"
+    ], palette:{ k:"#bcd6df", f:"#fbfefe" } },
+
+    bird: { rows:[
+      "k.....k",
+      ".k...k.",
+      "..k.k.."
+    ], palette:{ k:"#3a3a3a" } },
+
+    river: { rows:[
+      "................................................................",
+      "....................................lllllll.....................",
+      "................................llllwwwwwwwllll.................",
+      "............................llllwwwwwwwwwwwwwwwlll..............",
+      "..........llllllllllllllllllwwwwwwww.......wwwwwwwlllll........l",
+      "llllllllllwwwwwwwwwwwwwwwwwwwwww...............wwwwwwwwllllllllw",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwww......................wwwwwwwwwwwwww",
+      "wwwwwwwwww.............................................wwwwwwww.",
+      "................................................................",
+      "................................................................"
+    ], palette:{ w:"#3f8fae", l:"#eaf7fb" } },
+
+    tree: { rows:[
+      "....k....",
+      "...kfk...",
+      "..kfffk..",
+      ".kfffffk.",
+      "..kfffk..",
+      ".kfffffk.",
+      "kfffffffk",
+      "...ktk...",
+      "...ktk...",
+      "..kttk..."
+    ], palette:{ k:"#1f3a1f", f:"#3f6b3a", t:"#5a3e2b" } },
+
+    hut: { rows:[
+      "....kkk....",
+      "...krrrk...",
+      "..krrrrrk..",
+      ".krrrrrrrk.",
+      "kwwwwwwwwwk",
+      "kwowwwwwowk",
+      "kwwwwwwwwwk",
+      "kwwwdddwwwk",
+      "kkkkkkkkkkk"
+    ], palette:{ k:"#2b1d14", r:"#c0503f", w:"#c9a876", o:"#2b1d14", d:"#5a3e2b" } },
+
+    hut2: { rows:[
+      "..k........",
+      "..k.kkk....",
+      "..kkrrrkk..",
+      ".kkrrrrrkk.",
+      "kwwwwwwwwwk",
+      "kwowwwwwowk",
+      "kwwwwwwwwwk",
+      "kwowwwwwowk",
+      "kwwwwwwwwwk",
+      "kwwwdddwwwk",
+      "kkkkkkkkkkk"
+    ], palette:{ k:"#2b1d14", r:"#c0503f", w:"#c9a876", o:"#2b1d14", d:"#5a3e2b" } },
+
+    hut3: { rows:[
+      "...kkk...",
+      "..krrrk..",
+      ".krrrrrk.",
+      "kwwwwwwwk",
+      "kwowwwowk",
+      "kwwwwwwwk",
+      "kwwdddwwk",
+      "kkkkkkkkk"
+    ], palette:{ k:"#2b1d14", r:"#c0503f", w:"#c9a876", o:"#2b1d14", d:"#5a3e2b" } },
+
+    hillrange: { rows:[
+      "........................................................",
+      "........................................................",
+      "sssssss.................................................",
+      "hhhhhhhssssssssssss....................................s",
+      "hhhhhhhhhhhhhhhhhhhsssssssssssss..................sssssh",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhss.............ssshhhhhh",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhss.........sshhhhhhhhh",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhss.....sshhhhhhhhhhh",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhssssshhhhhhhhhhhhh"
+    ], palette:{ h:"#5a8f4f", s:"#7fb56a" } },
+
+    wave: { rows:[
+      "..kkk....",
+      ".kfffk...",
+      "kfffffkk.",
+      "kfffffffk",
+      "kkkkkkkkk"
+    ], palette:{ k:"#1f5f78", f:"#eaf7fb" } },
+
+    cactus: { rows:[
+      "...k...",
+      "..kfk..",
+      "..kfk..",
+      ".kkfkk.",
+      "kfkfkfk",
+      "..kfk..",
+      "..kfk..",
+      "..kfk..",
+      "..kfk..",
+      "..kkk.."
+    ], palette:{ k:"#2f5528", f:"#4a9d5f" } },
+
+    rock: { rows:[
+      "..kkkk...",
+      ".krrrrk..",
+      "krrrrrrk.",
+      "krrrrrrrk",
+      "kkkkkkkkk"
+    ], palette:{ k:"#5a4a3a", r:"#a08a6b" } },
+
+    // ---- disaster badges ----
+    flame: { rows:[
+      "....k....",
+      "...kfk...",
+      "..kfofk..",
+      "..kfffk..",
+      ".kfoofok.",
+      ".kfffffk.",
+      "kfoffffok",
+      "kfffffffk",
+      ".kfffffk.",
+      "..kkkkk.."
+    ], palette:{ k:"#2b1d14", f:"#e2762f", o:"#f6d24a" } },
+
+    axe: { rows:[
+      "...kkkk..",
+      "..kaaaak.",
+      ".kaaaaaak",
+      "kkkak....",
+      "...hk....",
+      "...hk....",
+      "...hk....",
+      "...hk....",
+      "...hk....",
+      "..hhkk..."
+    ], palette:{ k:"#2b1d14", a:"#c9c9c9", h:"#5a3e2b" } },
+
+    bug: { rows:[
+      "..kkkkk..",
+      ".kfffffk.",
+      "kfffffffk",
+      "kfffffffk",
+      "kfffffffk",
+      ".kfffffk.",
+      "..kkkkk.."
+    ], palette:{ k:"#1a120c", f:"#6b4a30" } },
+
+    paw: { rows:[
+      "..k.k.k..",
+      ".kfkfkfk.",
+      "..k.k.k..",
+      ".........",
+      "..kkkkk..",
+      ".kfffffk.",
+      "kfffffffk",
+      "kfffffffk",
+      ".kfffffk."
+    ], palette:{ k:"#2b1d14", f:"#8a5a3b" } },
+
+    flask: { rows:[
+      "..kk....",
+      "..kk....",
+      "..kk....",
+      ".kffk...",
+      ".kffk...",
+      "kffffk..",
+      "kfoofk..",
+      "kffffk..",
+      "kffffk..",
+      ".kkkkk.."
+    ], palette:{ k:"#2b1d14", f:"#8fae3f", o:"#c9d98f" } },
+
+    drop: { rows:[
+      "...k...",
+      "..kfk..",
+      ".kfffk.",
+      "kfffffk",
+      "kfffffk",
+      "kfffffk",
+      ".kfffk.",
+      "..kfk..",
+      "...k..."
+    ], palette:{ k:"#1a120c", f:"#1a120c" } },
+
+    coral: { rows:[
+      "..k.k.k..",
+      ".kfkfkfk.",
+      "..kfkfk..",
+      ".kfffffk.",
+      "kfffffffk",
+      "kfffffffk",
+      ".kfffffk.",
+      "..kfffk..",
+      "...kkk..."
+    ], palette:{ k:"#8a8a8a", f:"#f4e9cf" } },
+
+    fishbone: { rows:[
+      ".k.k.k...",
+      "kkkkkkkkk",
+      ".k.k.k.kk",
+      "........."
+    ], palette:{ k:"#e6ddc4" } },
+
+    bag: { rows:[
+      "..kk....",
+      ".k..k...",
+      "kffffk..",
+      "kffffk..",
+      "kfoofk..",
+      "kffffk..",
+      "kffffk..",
+      "kffffk..",
+      ".kkkkk.."
+    ], palette:{ k:"#2b1d14", f:"#bcdff0", o:"#1a120c" } },
+
+    stormcloud: { rows:[
+      "..kkkk.....",
+      ".kffffk....",
+      "kffffffkk..",
+      "kfffffffffk",
+      "kkkkkkkkkkk",
+      "....z......",
+      "...zz......",
+      "....z......"
+    ], palette:{ k:"#2b1d14", f:"#8a8a9a", z:"#f6d24a" } },
+
+    pickaxe: { rows:[
+      "mk........",
+      ".mk.......",
+      "..mk......",
+      "...mk.....",
+      "..hhmk....",
+      ".hhhhmk...",
+      "..hh..mk..",
+      "...hh..mk.",
+      "....hh....",
+      "....hh...."
+    ], palette:{ k:"#2b1d14", m:"#c9c9c9", h:"#5a3e2b" } },
+
+    dustswirl: { rows:[
+      ".dd..ddd..",
+      "dd..ddd..d",
+      "..ddd..dd.",
+      "..........",
+      "ddd..ddd..",
+      "..ddd..dd.",
+      "d..ddd..dd"
+    ], palette:{ d:"#d9a441" } },
+
+    animalhead: { rows:[
+      "k.......k",
+      "kk.....kk",
+      ".kk...kk.",
+      "..kfffk..",
+      ".kfffffk.",
+      "kfofofofk",
+      "kfffffffk",
+      ".kfffffk.",
+      "..kfffk.."
+    ], palette:{ k:"#2b1d14", f:"#c9a876", o:"#2b1d14" } },
+
+    bin: { rows:[
+      "..kkkk..",
+      ".kkkkkk.",
+      ".kbbbbk.",
+      ".kbbbbk.",
+      ".kbbbbk.",
+      ".kbbbbk.",
+      ".kbbbbk.",
+      ".kbbbbk.",
+      "..kkkk.."
+    ], palette:{ k:"#2b1d14", b:"#5a6b4a" } },
+
+    sun: { rows:[
+      "...k...",
+      ".k.k.k.",
+      "..kfk..",
+      "kkfffkk",
+      "..kfk..",
+      ".k.k.k.",
+      "...k..."
+    ], palette:{ k:"#7a5a1f", f:"#f6d24a" } },
+
+    smoke: { rows:[
+      "..kk...",
+      ".kffk..",
+      "kfffk..",
+      ".kfffk.",
+      "kfffk..",
+      ".kfffk.",
+      "..kkk.."
+    ], palette:{ k:"#2b1d14", f:"#9a9a9a" } },
+
+    vine: { rows:[
+      ".k...",
+      ".k...",
+      "kfk..",
+      ".k...",
+      ".kfk.",
+      "..k..",
+      ".kfk.",
+      "..k..",
+      "..kk."
+    ], palette:{ k:"#1f3a1f", f:"#4a9d5f" } },
+
+    panel: { rows:[
+      "kkkkkkkkk",
+      "kfkfkfkfk",
+      "kkkkkkkkk",
+      "kfkfkfkfk",
+      "kkkkkkkkk",
+      "...ll...."
+    ], palette:{ k:"#2b1d14", f:"#3f6bae", l:"#5a4a3a" } },
+
+    shovel: { rows:[
+      "..mmm..",
+      ".mmmmm.",
+      ".mmmmm.",
+      "..hmh..",
+      "...h...",
+      "...h...",
+      "...h...",
+      "...h...",
+      "..hhh.."
+    ], palette:{ m:"#c9a876", h:"#5a3e2b" } },
+
+    gatorhead: { rows:[
+      ".kkkkkkk.",
+      "kffffffk.",
+      "kfoofoofk",
+      "kffffffk.",
+      "kwkwkwkwk",
+      ".kkkkkk.."
+    ], palette:{ k:"#1f3a1f", f:"#4a7d4a", o:"#f6d24a", w:"#f4e9cf" } },
+
+    lily: { rows:[
+      "...k...",
+      "..kpk..",
+      ".kpppk.",
+      "..kpk..",
+      ".kllllk",
+      "kllllllk",
+      ".kkkkkk."
+    ], palette:{ k:"#1f3a1f", p:"#f4e9cf", l:"#3f7d3a" } },
+
+    flower: { rows:[
+      "..k.k..",
+      ".kfkfk.",
+      "kfkokfk",
+      ".kfkfk.",
+      "..kkk..",
+      "...t...",
+      "...t..."
+    ], palette:{ k:"#5a2f4a", f:"#d98fc9", o:"#f6d24a", t:"#3f6b3a" } },
+
+    palm: { rows:[
+      "..f.f..",
+      ".f.k.f.",
+      "..kkk..",
+      "...k...",
+      "...k...",
+      "...t...",
+      "...t...",
+      "..ttt.."
+    ], palette:{ f:"#4a9d5f", k:"#2f5528", t:"#5a3e2b" } },
+
+    // ---- outcome icons ----
+    star: { rows:[
+      "...k...",
+      "...k...",
+      "..kkk..",
+      "kkkkkkk",
+      ".kkkkk.",
+      "..k.k..",
+      ".k...k."
+    ], palette:{ k:"#f6d24a" } },
+
+    warning: { rows:[
+      "....k....",
+      "...kfk...",
+      "..kfefk..",
+      ".kfefefk.",
+      "kfffefffk",
+      "kfffffffk",
+      ".kfff.fk.",
+      "..kkkkk.."
+    ], palette:{ k:"#2b1d14", f:"#d9a441", e:"#2b1d14" } },
+
+    explosion: { rows:[
+      "..k...k..",
+      ".kfk.kfk.",
+      "k.kfffk.k",
+      ".kfffffk.",
+      "kfffffffk",
+      ".kfffffk.",
+      "k.kfffk.k",
+      ".kfk.kfk.",
+      "..k...k.."
+    ], palette:{ k:"#2b1d14", f:"#c0503f" } }
+  };
+
+  function pixelSVG(name, opts){
+    opts = opts || {};
+    const size = opts.size || 32;
+    const shape = SHAPES[name];
+    if(!shape) return "";
+    const palette = Object.assign({}, shape.palette, opts.paletteOverride || {});
+    const rows = shape.rows;
+    let cols = 0;
+    for(let i=0;i<rows.length;i++){ if(rows[i].length > cols) cols = rows[i].length; }
+    let rects = "";
+    for(let y=0;y<rows.length;y++){
+      const row = rows[y];
+      for(let x=0;x<row.length;x++){
+        const ch = row[x];
+        if(ch === "." || ch === " ") continue;
+        const color = palette[ch];
+        if(!color) continue;
+        rects += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+color+'"/>';
+      }
+    }
+    const h = Math.max(1, Math.round(size * (rows.length / cols)));
+    return '<svg viewBox="0 0 '+cols+' '+rows.length+'" width="'+size+'" height="'+h+
+      '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" ' +
+      'style="display:inline-block;vertical-align:middle;">' + rects + '</svg>';
+  }
+
+  // Like pixelSVG, but stretches to fill its container (for wide backdrop
+  // sprites like the hill silhouette) instead of using a fixed pixel size.
+  function pixelSVGStretch(name, opts){
+    opts = opts || {};
+    const shape = SHAPES[name];
+    if(!shape) return "";
+    const palette = Object.assign({}, shape.palette, opts.paletteOverride || {});
+    const rows = shape.rows;
+    let cols = 0;
+    for(let i=0;i<rows.length;i++){ if(rows[i].length > cols) cols = rows[i].length; }
+    let rects = "";
+    for(let y=0;y<rows.length;y++){
+      const row = rows[y];
+      for(let x=0;x<row.length;x++){
+        const ch = row[x];
+        if(ch === "." || ch === " ") continue;
+        const color = palette[ch];
+        if(!color) continue;
+        rects += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+color+'"/>';
+      }
+    }
+    return '<svg viewBox="0 0 '+cols+' '+rows.length+'" preserveAspectRatio="none" ' +
+      'xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' + rects + '</svg>';
+  }
+
+  /* ============================================================
+     DATA
+  ============================================================ */
+  const FOREST_HUT_PALETTE = {};
+  const COASTAL_HUT_PALETTE = { r:"#3f8fae", w:"#eaf7fb", o:"#1f5f78", d:"#1f5f78" };
+  const DESERT_HUT_PALETTE = { r:"#b9762a", w:"#f6d99b", o:"#5a3e2b", d:"#5a3e2b" };
+  const RAINFOREST_HUT_PALETTE = { r:"#5a3e2b", w:"#c9a876", o:"#1a3d22", d:"#1a3d22" };
+  const SWAMP_HUT_PALETTE = { r:"#5a6b3f", w:"#a8a184", o:"#3a4a28", d:"#3a4a28" };
+
+  // Lighter, hazier than the ground colors on purpose — distant hills read
+  // as "far away" through atmospheric perspective (paler + a touch bluer).
+  const FOREST_HILL_PALETTE = { h:"#8fc08a", s:"#addcae" };
+  const COASTAL_HILL_PALETTE = { h:"#8fc3d6", s:"#b8e2ec" };
+  const DESERT_HILL_PALETTE = { h:"#f0cb8e", s:"#fbe4b8" };
+  const RAINFOREST_HILL_PALETTE = { h:"#79c491", s:"#a2dcb3" };
+  const SWAMP_HILL_PALETTE = { h:"#a9b487", s:"#c7cfa8" };
+
+  // Rivers/streams for the land biomes where they fit the story (a mining
+  // town's creek, a jungle river, a bayou channel). Desert gets a dry,
+  // sandy wash bed instead of water, matching its flash-flood events.
+  const FOREST_RIVER_PALETTE = { w:"#3f8fae", l:"#eaf7fb" };
+  const RAINFOREST_RIVER_PALETTE = { w:"#1f7a72", l:"#bdeee6" };
+  const SWAMP_RIVER_PALETTE = { w:"#5a6b3f", l:"#a8a184" };
+  const DESERT_WASH_PALETTE = { w:"#c9a876", l:"#eecf9e" };
+
+  const BIOMES = {
+    forest: {
+      name: "Pinehollow",
+      tagline: "A mossy timber village ringed by old-growth pine.",
+      iconSprite: "tree",
+      previewClass: "prev-forest",
+      previewSprites: [
+        { sprite:"tree", size:32 },
+        { sprite:"hut", size:42, palette:FOREST_HUT_PALETTE },
+        { sprite:"tree", size:26 }
+      ],
+      decorSprites: ["tree","rock","tree","tree","rock","tree","tree"],
+      hutPalette: FOREST_HUT_PALETTE,
+      hillPalette: FOREST_HILL_PALETTE,
+      riverPalette: FOREST_RIVER_PALETTE,
+      colors: { sky1:"#bfe4dd", sky2:"#e8f6ee", ground1:"#4f7d43", ground2:"#2f5528" },
+      events: [
+        {
+          id:"wildfire", sprite:"flame", title:"Wildfire Outbreak",
+          desc:"After three dry summers, a campfire spark has set the forest ablaze. Flames are racing up the hill, less than two miles from town.",
+          info:"Fires spread fast when there is lots of dry fuel, like dead leaves and branches, and little rain. Wind can push flames faster than firefighters can stop them.",
+          choices:[
+            { label:"Call in every fire crew you can", effects:{health:-6,happiness:-8,environment:14,gdp:-26},
+              fact:"You get every truck, every hand, and every borrowed helicopter you can find. It works — mostly. Wildfire suppression crews really can knock down a blaze before it reaches a town, but the price tag is brutal: a single bad fire season can cost over $2 billion in firefighting alone, money that has to come from somewhere else." },
+            { label:"Cut a firebreak and let the back forest burn", effects:{health:-6,happiness:-4,environment:-10,gdp:-10},
+              fact:"Bulldozing a break rips a raw scar through healthy trees on purpose, but it's one of the oldest tricks in a firefighter's book — starve the flames of fuel and they have nowhere left to go. It's cheaper than an all-out air assault, though the forest wears the decision for years afterward as a bare, eroding stripe of dirt." },
+            { label:"Evacuate everyone and rebuild after", effects:{health:10,happiness:-12,environment:-16,gdp:-20},
+              fact:"Nobody gets hurt, which counts for a lot. But an unmanaged fire burns however hot and however long the wind lets it, and a forest that burns uncontrolled can take decades longer to recover than one that was fought early — plus, houses don't rebuild themselves for free." }
+          ]
+        },
+        {
+          id:"logging", sprite:"axe", title:"Illegal Logging Ring",
+          desc:"Secret loggers are clear-cutting Pinehollow's oldest trees, some over 200 years old, and hauling them away at night. They are outsiders, and they will not stop on their own.",
+          info:"Clear-cutting means cutting down every tree in an area. Old-growth trees took hundreds of years to grow, and the birds and animals that live in them lose their homes too.",
+          choices:[
+            { label:"Send in rangers and shut it down", effects:{health:-6,happiness:-4,environment:14,gdp:-22},
+              fact:"Rangers move in at dawn and the trucks never leave. It's satisfying, and it works — regions that fund real ranger patrols consistently see deforestation slow down in satellite data. It's just not free: rangers, legal fees, and patrols across a forest this size add up fast." },
+            { label:"Sell a legal permit and take a cut", effects:{health:-4,happiness:-4,environment:-20,gdp:14},
+              fact:"You strike a deal: a licensed quota, a cut of every truckload, official paperwork. It keeps cash flowing into town, but 'sustainable' quotas set by handshake deals routinely outpace what a forest can actually regrow — illegal and grey-market logging alone is estimated to drain $50 to $150 billion a year from economies just like yours." },
+            { label:"Look away and keep the cash", effects:{health:-8,happiness:4,environment:-30,gdp:10},
+              fact:"You take the cash, look the other way, and tell yourself it's someone else's problem. It buys goodwill for a season. But once old growth like this comes down, it isn't coming back in your lifetime — and the animals, water table, and soil that depended on it don't get a vote in the matter." }
+          ]
+        },
+        {
+          id:"beetle", sprite:"bug", title:"Invasive Beetle Infestation",
+          desc:"A strange beetle hitched a ride in out-of-state firewood. Pine trees on the eastern slope are turning rust-red, and the beetles are spreading faster than anyone can map.",
+          info:"An invasive species is a plant or animal living where it does not belong, often brought in by accident. With no natural enemies, it can multiply fast and overwhelm native species.",
+          choices:[
+            { label:"Cut down and burn every infected tree", effects:{health:-4,happiness:-8,environment:12,gdp:-20},
+              fact:"You move fast, felling and burning every rust-colored tree before the beetles can spread to healthy wood next door. It's the textbook response — this exact strategy is why some regions kept their pine forests standing, while others that hesitated lost well over 100,000 square kilometers of forest to a bug barely the size of a grain of rice." },
+            { label:"Spray the whole slope with pesticide", effects:{health:-8,happiness:-4,environment:-14,gdp:-8},
+              fact:"The spray trucks roll out and coat the eastern slope. The beetles die — so do the bees, the ladybugs, and most of the other insects that would've eaten the beetles for you in the first place. Broad-spectrum pesticide is a blunt tool: it solves the problem you can see while quietly creating three you can't." },
+            { label:"Do nothing and hope for a cold snap", effects:{health:-6,happiness:-14,environment:-26,gdp:-2},
+              fact:"You post a hopeful sign about the upcoming cold snap and wait. Sometimes a hard frost really does knock back a beetle population — but 'sometimes' is a rough bet to make with an entire hillside, and outbreaks left unchecked have a track record of turning healthy forest into standing kindling within just a few seasons." }
+          ]
+        },
+        {
+          id:"poaching", sprite:"paw", title:"Poachers in the Woods",
+          desc:"Trail cameras caught the same truck three nights in a row. Rangers found illegal traps beside the trail families use every weekend.",
+          info:"Poaching is illegally hunting or trapping protected animals. Small local animal groups cannot bounce back easily, and they may take a generation or more to recover.",
+          choices:[
+            { label:"Fund ranger patrols day and night", effects:{health:-2,happiness:-6,environment:16,gdp:-22},
+              fact:"Round-the-clock patrols mean a ranger truck idling at the quarry turnoff most nights from now on. It's not cheap, but the data backs it up: parks and forests that invest in consistent, well-funded patrols see poaching numbers drop hard and stay down, compared to places that only react after the fact." },
+            { label:"Hire the poachers as licensed guides", effects:{health:0,happiness:4,environment:2,gdp:-16},
+              fact:"You sit down with the men in the truck and make them an offer: trade the rifle for a guide badge and get paid to show tourists the exact trails they already know better than anyone. It sounds soft, but it's a real conservation tactic — former poachers often make outstanding guides, because nobody knows where the animals hide better than the person who used to hunt them illegally." },
+            { label:"Let it go to keep the town's trust", effects:{health:-10,happiness:6,environment:-24,gdp:0},
+              fact:"You decide this isn't the hill to die on politically, and the patrols quietly stand down. Word gets around fast in a place this size, and so does the poaching. Species hunted out of a small, isolated area like this one don't usually come back on their own — once the population's gone, it can take a generation or more to recover, if it recovers at all." }
+          ]
+        },
+        {
+          id:"runoff", sprite:"flask", title:"Pesticide Runoff",
+          desc:"A chemical sheen is showing up in the creek that supplies drinking water, and three families have stomach trouble. It runs past Miller's Orchard, a family farm for four generations.",
+          info:"Runoff happens when rain washes farm chemicals into streams and groundwater. That water can feed the wells and rivers a town drinks from, even miles from the field.",
+          choices:[
+            { label:"Require buffer zones and creek filters", effects:{health:8,happiness:-8,environment:12,gdp:-24},
+              fact:"You put a strip of planted buffer and a filtration system between the orchard and the creek. It's not glamorous, but it works: a properly planted buffer zone between farmland and a waterway can filter out anywhere from 50 to 90 percent of the chemical runoff before it ever reaches the water people are drinking downstream." },
+            { label:"Help the Millers switch to organic farming", effects:{health:0,happiness:4,environment:8,gdp:-26},
+              fact:"You offer to cover the Millers' costs while they convert the whole orchard to organic methods. It's the kind of fix that actually addresses the source instead of just catching what leaks out of it — but organic transitions typically mean two to three years of smaller harvests before the land, and the certification, catches up." },
+            { label:"Tell people to drink bottled water", effects:{health:-22,happiness:-14,environment:-12,gdp:0},
+              fact:"You put out a notice recommending bottled water and call it handled. It buys you a news cycle. It does not buy anyone safety: chronic, low-level exposure to agricultural runoff chemicals like nitrates is linked to serious long-term health problems, and kids are hit hardest of all, since their bodies are still developing while they're drinking from that tap every day." }
+          ]
+        },
+        {
+          id:"acidrain", sprite:"stormcloud", spritePalette:{ f:"#9a8fae" }, title:"Acid Rain from the Valley Smelter",
+          desc:"A faraway copper smelter is skimping on its pollution scrubbers. For three weeks the rain has been sour, yellowing pine needles and eating white rings into the stone by the lake.",
+          info:"Acid rain forms when smoke from factories and smelters mixes with water in clouds. It can damage tree leaves and slowly dissolve stone and metal.",
+          choices:[
+            { label:"Ask the state to force scrubber repairs", effects:{health:6,happiness:-4,environment:14,gdp:-18},
+              fact:"You file a formal complaint and push the state to inspect the smelter's scrubbers. Properly functioning scrubbers can cut sulfur emissions dramatically, which is exactly why they're required — but a petition against an out-of-town company can take months to force real action, and the rain keeps falling sour in the meantime." },
+            { label:"Spread lime on the lake and soil", effects:{health:2,happiness:-2,environment:8,gdp:-20},
+              fact:"You truck in agricultural lime and spread it across the acidified lake and soil, a direct chemical countermeasure that raises pH fast. It's a real technique conservation agencies actually use — but it treats the symptom sitting in your backyard, not the smokestack two valleys over that keeps causing it." },
+            { label:"Do nothing until it is proven", effects:{health:-14,happiness:-10,environment:-18,gdp:2},
+              fact:"You decide the science isn't conclusive enough to justify a fight with a company that employs people in the next valley over. Acid rain's damage is slow and cumulative rather than dramatic, which makes it easy to wait out — right up until the soil chemistry has shifted enough that whole tree species can no longer take root there." }
+          ]
+        },
+        {
+          id:"vineinvasion", sprite:"vine", title:"Invasive Vine Overrun",
+          desc:"A fast-growing vine planted along the old rail bed has escaped its fence. It now smothers poles, mailboxes, and whole maple trees, and has spread nearly a mile since spring.",
+          info:"Some invasive vines smother other plants by blocking their sunlight. With no natural enemies in their new home, they spread much faster than native plants can compete.",
+          choices:[
+            { label:"Organize volunteer vine-pulling crews", effects:{health:-4,happiness:-6,environment:12,gdp:-10},
+              fact:"Weekends fill up with neighbors in gloves, hauling truckloads of torn vine to the compost yard. Hand-pulling is slow, unglamorous work, but it's genuinely one of the most effective ways to beat back an invasive vine before it sets seed again — the tradeoff is that it eats an enormous amount of volunteer time and town coordination." },
+            { label:"Bring in goats to graze it", effects:{health:-2,happiness:6,environment:4,gdp:-12},
+              fact:"A rented herd of goats moves in and makes short work of the lower vine growth, to the delight of every kid in town who comes to watch. Targeted grazing is a real, low-chemical tool land managers use against invasive vines — it just doesn't reach the vine already strangling the treetops, so it's a dent, not a cure." },
+            { label:"Spray herbicide along the whole corridor", effects:{health:-10,happiness:-4,environment:-16,gdp:-2},
+              fact:"Spray trucks coat the entire rail corridor in a broad-spectrum herbicide, and the vine dies back fast and visibly. So does most of the native undergrowth it was tangled with, along with whatever soaks into the ditch water running toward the creek — a quick fix that leaves its own mess behind." }
+          ]
+        },
+        {
+          id:"meadow", sprite:"hut", title:"Developer Eyes the Meadow",
+          desc:"A resort developer wants to build a luxury lodge on the big meadow. It means jobs and tax money, but elk graze there and wildflowers bloom.",
+          info:"Meadows may look empty, but they are rich habitats. Wildflowers feed bees and butterflies, and animals like elk graze there. Once a meadow is built on, it rarely comes back.",
+          choices:[
+            { label:"Approve the lodge with strict building limits", effects:{health:0,happiness:4,environment:-10,gdp:4},
+              fact:"Jobs and tax revenue are real. But even a small lodge brings roads, lights and noise, and wildlife usually avoids an area well beyond the actual footprint of a building." },
+            { label:"Buy the meadow as a town preserve", effects:{health:2,happiness:-4,environment:14,gdp:-22},
+              fact:"Protected land is hard to undo and keeps habitat, clean water and pollinators in place. The cost is upfront cash and the income you turned down." },
+            { label:"Sell to the highest bidder", effects:{health:-2,happiness:4,environment:-22,gdp:20},
+              fact:"Fast money, but unconditioned development paves over wetland and habitat. Once land is paved, it almost never goes back to being a meadow." }
+          ]
+        },
+        {
+          id:"highway", sprite:"tree", title:"Highway Through the Woods",
+          desc:"The state wants to build a highway through the forest to speed up trips to the city. Your rangers warn it will split the woods in two.",
+          info:"Roads can fragment a forest, cutting it into small, separate pieces. Animals that roam far or migrate can get trapped, cut off from food and mates.",
+          choices:[
+            { label:"Demand wildlife overpasses and underpasses", effects:{health:2,happiness:-4,environment:8,gdp:-16},
+              fact:"Crossing structures paired with fencing can cut animal-vehicle collisions dramatically, which protects drivers as well as wildlife. They raise the project's cost." },
+            { label:"Route the highway around the forest", effects:{health:0,happiness:-8,environment:12,gdp:-20},
+              fact:"A longer route costs more and annoys commuters, but it avoids habitat fragmentation, which isolates animal populations and makes them more fragile." },
+            { label:"Let them build the cheap, direct way", effects:{health:-6,happiness:6,environment:-24,gdp:16},
+              fact:"Roads split habitat, add roadkill and open corridors for invasive species. The time saved is real, and so is the damage to the forest." }
+          ]
+        }
+      ]
+    },
+    coastal: {
+      name: "Saltmere Bay",
+      tagline: "A fishing town balanced between reef, tide, and trade.",
+      iconSprite: "wave",
+      previewClass: "prev-coastal",
+      previewSprites: [
+        { sprite:"wave", size:28 },
+        { sprite:"hut", size:42, palette:COASTAL_HUT_PALETTE },
+        { sprite:"wave", size:24 }
+      ],
+      decorSprites: ["wave","rock","wave","wave","rock","wave","wave"],
+      hutPalette: COASTAL_HUT_PALETTE,
+      hillPalette: COASTAL_HILL_PALETTE,
+      colors: { sky1:"#bcdff0", sky2:"#eaf7fb", ground1:"#3f8fae", ground2:"#1f5f78" },
+      events: [
+        {
+          id:"oilspill", sprite:"drop", title:"Offshore Oil Spill",
+          desc:"A tanker hit the reef overnight and split open. An oil slick bigger than six football fields is drifting toward the harbor, and the smell has closed the boardwalk.",
+          info:"Oil floats and spreads across the water's surface. It coats bird feathers and fish gills. Cleanup can take years and cost a lot, and some damage never goes away.",
+          choices:[
+            { label:"Send every boat out with containment booms", effects:{health:-6,happiness:-6,environment:16,gdp:-28},
+              fact:"Every boat in the harbor gets a length of boom and a job to do, and for a few frantic hours Saltmere looks like a fishing fleet gone to war. It's the right call — deployed within the first few hours, containment booms can capture up to 90 percent of surface oil — but chartering that much equipment and manpower overnight does not come cheap." },
+            { label:"Let the shipping company clean it up later", effects:{health:-12,happiness:-16,environment:-20,gdp:2},
+              fact:"You put the responsibility squarely where it belongs — on the company that owns the tanker — and wait for their crew to arrive. Legally, that's fair. Practically, oil doesn't wait for lawyers: after the Exxon Valdez spill in 1989, cleanup dragged on for years, and traces of that oil were still turning up in shoreline soil more than two decades later." },
+            { label:"Stop all fishing and move fishing families out", effects:{health:10,happiness:-16,environment:-8,gdp:-30},
+              fact:"You pull every boat out of the water and move fishing families somewhere the air doesn't burn their throats. Nobody argues that people matter more than profit, but for a town that lives off what it pulls from the bay, an unplanned, total fishing freeze hits every household's income the very same day, with no cleanup fund to show for it." }
+          ]
+        },
+        {
+          id:"bleaching", sprite:"coral", title:"Coral Bleaching Event",
+          desc:"The bay has been almost four degrees too warm for six weeks. The reef that brings in tourists has turned bone-white, and dive shop owners are worried.",
+          info:"When water gets too warm, coral spits out the colorful algae that feed it and turns white. This is called bleaching. The coral is starving and can die if the water does not cool soon.",
+          choices:[
+            { label:"Fund an emergency coral nursery and shade project", effects:{health:0,happiness:-6,environment:16,gdp:-26},
+              fact:"You get crews and marine biologists out on the water fast, propping shade cloth over the most damaged sections and hand-planting nursery-grown coral onto the reef. It genuinely helps — but coral is painfully slow. Even in ideal conditions, most species grow only about one to two centimeters a year, so this is a bill you'll be paying off for a long time." },
+            { label:"Close the reef to divers until it cools", effects:{health:0,happiness:-16,environment:10,gdp:-30},
+              fact:"You close the reef to divers and tour boats until the water cools back down. It's the single best thing you can do for coral that's already stressed to its limit — even a short pause in boat and diver traffic measurably improves a reef's odds of survival during a heat event — but Saltmere's whole season runs on that reef." },
+            { label:"Keep the dive boats running", effects:{health:-8,happiness:6,environment:-26,gdp:8},
+              fact:"The boats keep running because the season's short and the bills don't stop. Corals can survive one bad summer. What they can't survive is one bad summer after another with no time to recover in between — global reefs have already lost roughly half their coral cover since the 1950s, largely from exactly this kind of repeated stress." }
+          ]
+        },
+        {
+          id:"overfishing", sprite:"fishbone", title:"Fish Stock Collapse",
+          desc:"Boats used to fill their nets in one tide. Now they come back after two days with barely enough catch to pay for fuel. Old captains say the bay has never been this empty.",
+          info:"Overfishing means catching fish faster than they can have babies. Once a fish stock collapses, it can take many years to recover, or it may never come back.",
+          choices:[
+            { label:"Set catch limits and close breeding grounds", effects:{health:0,happiness:-18,environment:18,gdp:-22},
+              fact:"You close the spawning grounds and cap what boats can pull in per trip, and the fleet is not happy about it. It's also exactly the fix marine biologists reach for first: fish populations inside strictly enforced no-take zones can rebound to several times the density of surrounding fished waters within about a decade." },
+            { label:"Pay fishers to fish less while stocks recover", effects:{health:0,happiness:6,environment:10,gdp:-32},
+              fact:"Instead of just telling people to fish less, you pay them for the difference while the bay recovers. It costs the town treasury dearly, but it turns a painful restriction into something closer to a bridge loan for the ocean — support like this is often the only thing that makes a fishing pause survivable for the families who depend on it." },
+            { label:"Let the fleet keep fishing at full pace", effects:{health:0,happiness:8,environment:-28,gdp:8},
+              fact:"The fleet keeps its routes and its schedule, because everyone needs this season's catch to make rent. It feels fine today. It is, on paper, roughly how you end up with an empty bay: about a third of the world's monitored fish stocks are already fished beyond what they can naturally replace, and a stock pushed past that point doesn't gently plateau — it can crash all at once." }
+          ]
+        },
+        {
+          id:"plastic", sprite:"bag", title:"Plastic Washing Ashore",
+          desc:"The tide brought in tangled nets, strange bottles, and tiny plastic bits that look like sand. The tourist beach is unusable, and much of the trash came from far away.",
+          info:"Plastic does not rot like food or paper. It breaks into tiny pieces called microplastics that never fully disappear. Ocean currents can carry trash thousands of miles.",
+          choices:[
+            { label:"Hold a town-wide beach cleanup this weekend", effects:{health:2,happiness:4,environment:8,gdp:-18},
+              fact:"Half the town shows up with trash bags and gloves, and by sundown the beach actually looks like a beach again. It's a genuinely good use of a weekend — cleanups reliably clear visible debris fast and build real community pride — but most ocean plastic never washes up anywhere; it circulates for years in vast offshore gyres that a single beach day can't touch." },
+            { label:"Ban single-use plastics across town", effects:{health:0,happiness:-14,environment:14,gdp:-14},
+              fact:"Straws, bags, and foam containers get banned from every shop in Saltmere, and the complaints roll in almost as fast as the plastic used to. Towns that actually enforce a ban like this do see real, measurable drops in local plastic waste — the tricky part is getting everyone to actually comply instead of just grumbling and continuing as before." },
+            { label:"It's not our trash, so let the tide take it", effects:{health:-6,happiness:-16,environment:-22,gdp:-6},
+              fact:"You figure most of it floated in from somewhere else, so let it float back out. Maybe it does. What definitely doesn't float away is what it breaks down into first: ocean plastic fragments into microplastics that work their way into the food chain, and given how much of Saltmere's diet comes straight out of this bay, that problem has a way of coming back to your own dinner table." }
+          ]
+        },
+        {
+          id:"stormsurge", sprite:"stormcloud", title:"Storm Surge Erosion",
+          desc:"A storm hit two days early and washed away fifteen feet of dune in hours. Water now laps at the back porches of three houses, and another storm could follow.",
+          info:"A storm surge is a wall of ocean water pushed ashore by storm winds. It can wash away years of sand in a few hours. Dunes and wetlands soak up much of that force.",
+          choices:[
+            { label:"Build a concrete seawall", effects:{health:4,happiness:0,environment:-14,gdp:-28},
+              fact:"Concrete goes up fast, and for the people behind it, it feels like safety. What it actually does, though, is redirect the exact same wave energy it blocks — engineers call the result 'coastal squeeze,' and it very often means the beach next door starts eroding faster than it would have otherwise. It's also one of the more expensive things a small town can build." },
+            { label:"Restore natural dunes and mangroves", effects:{health:0,happiness:-8,environment:16,gdp:-18},
+              fact:"Instead of fighting the water, you give it somewhere softer to land — new dune grass, replanted mangrove roots, the whole slow-growing package. It doesn't look like much for the first year. But mangroves and healthy dune vegetation can cut incoming wave energy by up to two-thirds, and as a bonus, they double as a nursery for the fish your fleet depends on." },
+            { label:"Pay to move at-risk families inland", effects:{health:12,happiness:-22,environment:4,gdp:-24},
+              fact:"You offer to buy out the households on Shoreline Drive and help them move somewhere the water can't reach. It's a hard conversation to have with people who've lived there for generations. It's also increasingly the choice coastal towns everywhere are making, because rebuilding the same houses in the same flood zone after every storm tends to cost far more, over and over, than moving once." }
+          ]
+        },
+        {
+          id:"lionfish", sprite:"fishbone", spritePalette:{ k:"#c0503f" }, title:"Lionfish Invasion",
+          desc:"Venomous lionfish, probably dumped from home aquariums, have spread across the reef. Nothing here eats them, and young native fish are disappearing.",
+          info:"Lionfish come from the Pacific. In the Atlantic, local fish do not know to avoid their venomous spines. With no predators, a few lionfish can overrun a reef in just a few years.",
+          choices:[
+            { label:"Fund lionfish hunting contests", effects:{health:0,happiness:6,environment:10,gdp:-18},
+              fact:"You sponsor a prize-money tournament for the biggest lionfish haul, and half the harbor turns out with spears and mesh gloves. Derbies like this are a real, popular conservation tool up and down the Atlantic and Caribbean — they just can't reach every reef and crevice, so the lionfish that hide well simply breed again." },
+            { label:"Teach fishers to catch and sell lionfish", effects:{health:-2,happiness:2,environment:6,gdp:-14},
+              fact:"You help the fleet learn safe handling and pitch lionfish to local restaurants as a delicacy — venomous spines, but genuinely good eating once cleaned properly. Building a market for an invasive species is a real 'eat the problem' strategy that's worked elsewhere, though it takes time to convince diners to order something that used to be a hazard sign." },
+            { label:"Ignore it, they're just another fish", effects:{health:-4,happiness:-10,environment:-24,gdp:4},
+              fact:"You figure one more fish species in a crowded reef isn't worth the fuss. Lionfish disagree: with no natural predators recognizing them as prey and an appetite for almost anything that fits in their mouth, invaded reefs have seen native fish populations drop by as much as 95 percent within just a couple of years." }
+          ]
+        },
+        {
+          id:"cruiseshipdumping", sprite:"bag", spritePalette:{ f:"#eaf7fb" }, title:"Cruise Ship Sewage Discharge",
+          desc:"Cruise ships now cut through Saltmere's strait, and inspectors caught one flushing its sewage tanks just past the three-mile line. The current carries it right back into the bay.",
+          info:"Cruise ships make lots of wastewater. Dumping it just past the legal distance does not keep it away, because ocean currents carry it back to shore with the tide.",
+          choices:[
+            { label:"Ban cruise ships from the strait", effects:{health:6,happiness:-8,environment:14,gdp:-26},
+              fact:"You close the strait to cruise traffic outright, redirecting ships around the long way. It's the cleanest possible fix for the bay, and it costs the town every cent of port and provisioning revenue those ships used to bring in — a trade a lot of harbor-front businesses will feel immediately." },
+            { label:"Require certified onboard sewage treatment", effects:{health:4,happiness:-2,environment:8,gdp:-16},
+              fact:"You mandate that any ship transiting the strait carry a certified treatment system and submit to random inspection. Modern marine sanitation systems can treat sewage to a genuinely clean standard before discharge — the catch is verifying compliance out on open water, where nobody's watching most of the time." },
+            { label:"Let it go, we need the port fees", effects:{health:-12,happiness:-6,environment:-20,gdp:10},
+              fact:"You decide the docking fees matter more than picking a fight with a cruise line that could just as easily reroute to a rival port. Untreated sewage discharge dumps nutrients and bacteria straight into a shellfish-growing bay, and it doesn't take much of that to shut down local shellfish harvesting for a season." }
+          ]
+        },
+        {
+          id:"algae", sprite:"flask", spritePalette:{f:"#4a9d5f",o:"#a8d86a"}, title:"Toxic Algae Bloom",
+          desc:"Thick green scum is spreading across the bay. Fertilizer washing off upstream farms is feeding it, and the shellfish beds may no longer be safe.",
+          info:"Extra nutrients, usually from fertilizer, make algae grow out of control. When the algae die and rot, they use up the oxygen fish and shellfish need, so blooms often lead to fish die-offs.",
+          choices:[
+            { label:"Limit fertilizer and restore upstream wetlands", effects:{health:4,happiness:-10,environment:16,gdp:-20},
+              fact:"Excess nitrogen and phosphorus fuel blooms, and the decaying algae use up oxygen, creating dead zones. Wetlands filter nutrients, but farmers will push back on the limits." },
+            { label:"Close beaches and shellfish beds until it clears", effects:{health:8,happiness:-12,environment:0,gdp:-20},
+              fact:"This protects people from algal toxins, which can contaminate shellfish. But it treats the symptom: without cutting the runoff, blooms tend to return." },
+            { label:"Ignore it, blooms happen naturally", effects:{health:-16,happiness:-6,environment:-22,gdp:-4},
+              fact:"Blooms do occur naturally, but warm water plus nutrient runoff makes them larger and more toxic. Eating affected shellfish can make people seriously ill." }
+          ]
+        },
+        {
+          id:"cruise", sprite:"wave", title:"Cruise Ships Want to Dock",
+          desc:"A cruise line wants to bring giant ships to Saltmere every week. Shops love the idea, but the harbor is shallow and the reef is close.",
+          info:"Big ships need deep water. Digging out a shallow harbor can destroy nearby coral, and ship traffic stirs up mud that can smother the reef.",
+          choices:[
+            { label:"Allow ships with shore power and daily caps", effects:{health:0,happiness:-6,environment:-2,gdp:6},
+              fact:"Ships idling in port burn fuel for hours. Plugging into shore power cuts that pollution, and caps keep the town from being overwhelmed. It costs infrastructure money." },
+            { label:"Welcome unlimited ships", effects:{health:-8,happiness:2,environment:-20,gdp:22},
+              fact:"Big money arrives fast, along with exhaust, wastewater and crowds. Overtourism can wear out the very scenery visitors came to see." },
+            { label:"Decline and build small-scale eco-tourism", effects:{health:0,happiness:-4,environment:10,gdp:-14},
+              fact:"Smaller, slower tourism earns less per season but spreads money among local guides and businesses and puts far less stress on the reef." }
+          ]
+        }
+      ]
+    },
+    desert: {
+      name: "Dustwell Basin",
+      tagline: "A resilient oasis town on the edge of the sand sea.",
+      iconSprite: "cactus",
+      previewClass: "prev-desert",
+      previewSprites: [
+        { sprite:"cactus", size:30 },
+        { sprite:"hut", size:42, palette:DESERT_HUT_PALETTE },
+        { sprite:"rock", size:24 }
+      ],
+      decorSprites: ["cactus","rock","cactus","rock","cactus","rock","cactus"],
+      hutPalette: DESERT_HUT_PALETTE,
+      hillPalette: DESERT_HILL_PALETTE,
+      riverPalette: DESERT_WASH_PALETTE,
+      colors: { sky1:"#f6d99b", sky2:"#fcefd2", ground1:"#d9a441", ground2:"#b9762a" },
+      events: [
+        {
+          id:"mining", sprite:"pickaxe", title:"Mining Pollution",
+          desc:"Tests show heavy metals from the ridge mine are seeping into the water that feeds half of Dustwell's taps. The mining company wants to talk.",
+          info:"Mining can free heavy metals like lead and arsenic that were locked underground. These metals never break down, so they can stay in an aquifer for a very long time.",
+          choices:[
+            { label:"Sue the mining company and force a cleanup", effects:{health:12,happiness:-8,environment:16,gdp:-30},
+              fact:"You take Basin Minerals to court and win an order forcing a full aquifer cleanup, mine improvements, and ongoing monitoring, all on their dime. Groundwater contamination doesn't flush itself out — left alone, it can linger for decades or longer — so a forced legal cleanup is genuinely one of the only ways to actually fix it instead of just living with it." },
+            { label:"Take the revenue-sharing deal they offer", effects:{health:-14,happiness:8,environment:-18,gdp:18},
+              fact:"You skip the courtroom and take the deal: a cut of every ton the company pulls out of the ridge, in exchange for looking the other way on the water testing. It's real money, right now, for a town that could use it. It also does exactly nothing to get the heavy metals back out of the water table your own residents are drinking from." },
+            { label:"Truck in bottled water and study it more", effects:{health:-8,happiness:-12,environment:-12,gdp:-14},
+              fact:"You order bottled water for anyone near the affected wells and promise a fuller study soon. It buys time without picking a fight. It also doesn't scale — trucked-in water covers a household, not a town — and every week of 'studying it more' is another week the contamination has to spread further through the aquifer." }
+          ]
+        },
+        {
+          id:"drought", sprite:"drop", spritePalette:{ f:"#e6ddc4" }, title:"Severe Drought",
+          desc:"No real storm has hit in three years, and the town well now pulls up more sand than water. The ranchers warn Dustwell will run dry before the rains return.",
+          info:"A drought is a long stretch of very little rain. Groundwater refills slowly, so it can take years of normal rain to recover.",
+          choices:[
+            { label:"Fund an emergency desalination or deep well", effects:{health:14,happiness:-6,environment:-8,gdp:-32},
+              fact:"You sink the town's reserves into a proper desalination rig and a much deeper well. It works, and it's reliable in a way rationing never quite is — but pulling salt out of water, or water out of deep rock, takes enormous amounts of energy, which means higher power bills and a bigger carbon footprint riding along with every glass of water." },
+            { label:"Enforce strict water rationing for every home", effects:{health:-14,happiness:-22,environment:6,gdp:-6},
+              fact:"Every household gets a strict daily allowance, no exceptions. It's fair on paper and miserable in practice — real-world droughts show again and again that strict rationing lands hardest on the people least equipped to handle it, particularly the elderly, the sick, and anyone already stretched thin before the taps ran low." },
+            { label:"Quietly pump the aquifer harder this season", effects:{health:8,happiness:10,environment:-28,gdp:0},
+              fact:"You quietly open the valves wider and pull harder from the aquifer below town, and for now, nobody notices a thing. That's the problem with drawing down groundwater faster than it can recharge — it can take centuries to refill an aquifer once it's been overdrawn, and in the worst cases, the ground above it can sink permanently once the water holding it up is gone." }
+          ]
+        },
+        {
+          id:"sandstorm", sprite:"dustswirl", title:"Sandstorm Damage",
+          desc:"A huge wall of dust smothered the basin for six hours. Fields are buried under sand and three mud-brick homes lost a wall.",
+          info:"Sandstorms start when strong wind lifts loose, dry soil. Soil held down by plants is much harder for wind to lift than bare soil.",
+          choices:[
+            { label:"Plant a windbreak of tough desert trees", effects:{health:0,happiness:-8,environment:16,gdp:-16},
+              fact:"You put a long row of tough, deep-rooted trees along the windward edge of town, the kind that can survive on almost nothing. They won't look like much for a couple of seasons, which makes this a hard sell politically — but a solid windbreak can cut wind speed by as much as half, the same basic strategy behind Africa's massive 'Great Green Wall' project against the spread of the Sahara." },
+            { label:"Rebuild fast with imported concrete and steel", effects:{health:8,happiness:8,environment:-14,gdp:-26},
+              fact:"Trucks roll in with steel beams and concrete blocks, and the damaged homes go back up fast, sturdier than before. People are relieved to see progress so quickly. What gets lost in the rush is that mud-brick and other traditional desert building styles are usually shaped by generations of trial and error for exactly this climate — the imported version is faster, not necessarily better suited to the next storm." },
+            { label:"Patch what you can and hope for the best", effects:{health:-10,happiness:-14,environment:-6,gdp:-4},
+              fact:"You patch the worst of the damage with whatever lumber and mud you've got and hope for a gentler season next time. It's the cheapest option today. It's also a bet against a trend that's currently losing: many arid regions are seeing desertification accelerate, which generally means storms like this one become more frequent, not less, in the years ahead." }
+          ]
+        },
+        {
+          id:"overgrazing", sprite:"animalhead", title:"Overgrazing Crisis",
+          desc:"Herds keep growing, and the ground around every well is bare and cracked. Grass that once lasted a season now disappears in weeks, and the wind is lifting the topsoil.",
+          info:"Overgrazing means animals eat grass faster than it can grow back. Without roots to hold it, soil blows away, and good land can turn to desert in just a few years.",
+          choices:[
+            { label:"Cap herd sizes and rotate the grazing areas", effects:{health:0,happiness:-16,environment:16,gdp:-12},
+              fact:"You set hard caps on herd sizes and require herders to rotate between grazing zones instead of running animals over the same bare patch year-round. It works — rotational grazing is one of the most reliably effective tools against desertification there is — but telling ranching families how many animals they're allowed to keep is about as popular as it sounds." },
+            { label:"Pay herders to voluntarily shrink their herds", effects:{health:0,happiness:2,environment:10,gdp:-28},
+              fact:"Instead of just capping herds, you pay families for every animal they voluntarily give up. It softens the blow considerably, and buyout programs like this are usually cheaper in the long run than the alternative: once land is fully desertified, restoring it can take fifty years or more, if it's even possible at all, which makes the upfront cost look small by comparison." },
+            { label:"Let herding go on, families need the income", effects:{health:0,happiness:10,environment:-26,gdp:8},
+              fact:"Herding continues exactly as it has, because every family out there needs this season's income today, not a healthier hillside in ten years. That logic holds up fine until the grass actually runs out — overgrazing is one of the leading drivers of desertification worldwide, and land pushed past that tipping point doesn't recover just because the herds are eventually reduced." }
+          ]
+        },
+        {
+          id:"dumping", sprite:"bin", title:"Illegal Dumping at the Oasis",
+          desc:"A plant upstream is secretly dumping waste into the wash at night. The oasis water smells like chemicals and the nearest date palms are turning brown.",
+          info:"The oasis may be the only reliable water for miles. If it gets polluted, every plant, animal, and person who depends on it is at risk.",
+          choices:[
+            { label:"Shut down the dumping and fine the plant", effects:{health:12,happiness:-14,environment:16,gdp:-22},
+              fact:"You shut the pipes down cold and hit the plant with fines big enough to notice. It's the right call for the oasis — this is the only water source for thirty miles, and losing it isn't a risk worth taking for anyone's paycheck — but forcing a local plant to halt operations or pay up in a hurry tends to ripple through jobs and budgets fast." },
+            { label:"Filter the oasis water, let the plant keep running", effects:{health:8,happiness:-2,environment:2,gdp:-20},
+              fact:"You leave the plant running and put a filtration system on the oasis intake instead, treating the water as it comes in rather than picking a fight upstream. It buys cleaner water at the tap today. It does nothing about the pipe still running after dark, though, so unless something else changes, you're signing up to keep filtering indefinitely." },
+            { label:"Take a quiet payment from the plant", effects:{health:-20,happiness:-8,environment:-24,gdp:16},
+              fact:"The plant manager makes an offer, you take it, and the paperwork quietly disappears. Nobody in town needs to know where the extra budget came from this month. What nobody can un-know, eventually, is that this oasis is the only reliable water this settlement has — poison the one water source a town depends on, and there's no quiet fix left for that." }
+          ]
+        },
+        {
+          id:"solarfarm", sprite:"panel", title:"Solar Farm Land Grab",
+          desc:"A company wants to lease ten thousand acres for a giant solar farm, bringing steady rent and a few jobs. But it is the last tortoise habitat and grazing land for miles.",
+          info:"Solar farms make clean energy, but they need big fenced-off areas of land. Slow animals like tortoises cannot simply move away when their habitat is blocked.",
+          choices:[
+            { label:"Negotiate a smaller farm with wildlife corridors", effects:{health:0,happiness:-4,environment:8,gdp:-6},
+              fact:"You push back on the lease terms until the company agrees to leave corridors of scrubland threaded through the array for tortoises and grazing herds to pass through. It's a real compromise utility-scale solar projects increasingly make elsewhere, though it means less panel coverage and a smaller lease check for the town." },
+            { label:"Approve the full lease as proposed", effects:{health:0,happiness:4,environment:-22,gdp:16},
+              fact:"You sign off on the project exactly as the utility company drew it up, fences and all. The lease payments start flowing in fast. Utility-scale solar built without wildlife corridors is a well-documented driver of desert habitat fragmentation, and a tortoise population cut off from half its range doesn't recover just because the panels are generating clean power." },
+            { label:"Reject the project entirely", effects:{health:0,happiness:-10,environment:6,gdp:-4},
+              fact:"You turn the lease down, keeping the scrubland exactly as it is. The habitat stays intact and the herds keep their range. What Dustwell doesn't get is the decades of steady lease income and the economic diversification that a project like this could have brought to a town that depends heavily on just a few industries." }
+          ]
+        },
+        {
+          id:"locustswarm", sprite:"bug", spritePalette:{ f:"#a08a3f" }, title:"Locust Swarm",
+          desc:"A locust swarm miles wide has appeared after unusual rain. It is stripping Dustwell's fields bare in hours, and even the oldest farmers have never seen one this big.",
+          info:"Locusts are grasshoppers that switch into swarm mode, often after unusual rain gives them perfect breeding conditions. One big swarm can destroy a whole season of crops in hours.",
+          choices:[
+            { label:"Spray the fields with pesticide from planes", effects:{health:-10,happiness:2,environment:-14,gdp:-6},
+              fact:"Crop-dusters sweep low over the fields and knock the swarm down fast, saving what's left of the season's harvest. It works quickly, which matters against a swarm that can strip a field bare in an afternoon — but broad pesticide spraying at this scale also kills the pollinators and beneficial insects the farms need for next season." },
+            { label:"Catch the locusts and sell them as animal feed", effects:{health:0,happiness:-6,environment:4,gdp:-8},
+              fact:"Instead of just fighting the swarm, crews net and collect locusts by the ton to sell as high-protein livestock feed, an approach several countries actually use during major locust outbreaks. It turns a disaster into a small windfall, but netting can only catch a fraction of a swarm this size before it moves on." },
+            { label:"Do nothing and let the swarm pass", effects:{health:-2,happiness:-14,environment:-4,gdp:-20},
+              fact:"You let the swarm run its course and move on, since it usually does within a few days. That's true, but 'a few days' is more than enough time for a locust bloom this size to strip an entire season's crops down to bare stalks, and there's no insurance policy for a harvest that simply isn't there anymore." }
+          ]
+        },
+        {
+          id:"solar", sprite:"sun", title:"Solar Farm Proposal",
+          desc:"A company wants to build a huge solar farm near Dustwell. The desert has plenty of sun, but the flat land they want is home to fragile wildlife.",
+          info:"Solar panels work best on sunny, flat, open land. That is also the land desert animals like tortoises use for food and burrows, so clean energy can cost habitat.",
+          choices:[
+            { label:"Build on the damaged land around the old mine", effects:{health:4,happiness:-2,environment:10,gdp:-18},
+              fact:"Siting solar on already-damaged land avoids new habitat loss. It can cost more to prepare and connect, but it gets clean power with fewer trade-offs." },
+            { label:"Build on untouched flat desert, it's cheapest", effects:{health:2,happiness:4,environment:-12,gdp:2},
+              fact:"Cheap and fast, but desert soil crusts and species like tortoises are slow to recover once graded. Clean energy can still carry an ecological cost." },
+            { label:"Reject it and keep running diesel generators", effects:{health:-12,happiness:-6,environment:-16,gdp:-8},
+              fact:"Diesel is reliable and familiar, but it means constant fumes and rising fuel bills, which hit both health and the budget." }
+          ]
+        },
+        {
+          id:"flood", sprite:"drop", spritePalette:{k:"#1f5f78",f:"#4a86c9"}, title:"Flash Flood on Baked Ground",
+          desc:"After years of drought, a storm dumped a month of rain in one hour. The hard, dry ground could not soak it up, and a wall of water roared into town.",
+          info:"After a long drought, soil can bake so hard that rain cannot soak in. The water runs across the surface instead, which makes flash floods especially dangerous after droughts.",
+          choices:[
+            { label:"Build check dams and restore natural channels", effects:{health:2,happiness:-6,environment:12,gdp:-18},
+              fact:"Slowing floodwater lets it soak in and recharge the aquifer, which turns a disaster into a water supply. It takes time and labor to pay off." },
+            { label:"Pour a concrete channel to rush water away", effects:{health:6,happiness:4,environment:-10,gdp:-24},
+              fact:"It protects homes quickly, but it sends the water, and the flood risk, downstream, and in a drought-prone place it wastes precious water." },
+            { label:"Sandbag the worst spots and hope", effects:{health:-12,happiness:-10,environment:-4,gdp:-6},
+              fact:"It's cheap and fast, but sandbags only delay the water. Without a longer-term plan, the next flash flood hits just as hard." }
+          ]
+        }
+      ]
+    },
+    rainforest: {
+      name: "Fernwild",
+      tagline: "A canopy village woven into towering rainforest, alive with sound.",
+      iconSprite: "palm",
+      previewClass: "prev-rainforest",
+      previewSprites: [
+        { sprite:"palm", size:32 },
+        { sprite:"hut", size:42, palette:RAINFOREST_HUT_PALETTE },
+        { sprite:"palm", size:26 }
+      ],
+      decorSprites: ["palm","flower","palm","palm","flower","palm","palm"],
+      hutPalette: RAINFOREST_HUT_PALETTE,
+      hillPalette: RAINFOREST_HILL_PALETTE,
+      riverPalette: RAINFOREST_RIVER_PALETTE,
+      colors: { sky1:"#bfe8d4", sky2:"#e3f7e8", ground1:"#2f6b3a", ground2:"#1a3d22" },
+      events: [
+        {
+          id:"cattleclearing", sprite:"smoke", title:"Cattle Ranch Clear-Cutting",
+          desc:"Cattle ranchers are burning huge patches of rainforest for pasture. The smoke is so thick the parrots have gone quiet, but the ranchers have legal permits.",
+          info:"Clearing rainforest for cattle is a top cause of deforestation. Burning trees also releases stored carbon and breaks up the canopy that animals use to travel.",
+          choices:[
+            { label:"Fight the permits in court and stop the burns", effects:{health:6,happiness:-6,environment:16,gdp:-24},
+              fact:"You take the permits to court, arguing they were issued without ever assessing the land. Legal challenges like this really do slow cattle-driven deforestation where they succeed — studies across the Amazon basin show measurable drops in clearing rates during active litigation — but a court fight is slow, and the smoke doesn't wait for a verdict." },
+            { label:"Negotiate a smaller cleared area", effects:{health:-2,happiness:0,environment:-10,gdp:8},
+              fact:"You sit down with the ranchers and talk the burn down to a fraction of what they originally planned. It's a real compromise, and it does slow the damage — but cattle ranching remains the single largest driver of tropical deforestation worldwide, responsible for a large majority of forest loss in the Amazon alone, so even a 'smaller' clearing is still a clearing." },
+            { label:"Let the permits stand for the jobs", effects:{health:-8,happiness:6,environment:-28,gdp:14},
+              fact:"You let the burns continue as permitted, reasoning that the ranch jobs matter to families who need them now. The pasture does bring income. It also doesn't come back as rainforest afterward — cleared tropical forest converted to pasture rarely returns to anything resembling its original biodiversity, even decades later." }
+          ]
+        },
+        {
+          id:"palmoil", sprite:"palm", spritePalette:{ f:"#8fae4a" }, title:"Palm Oil Plantation Expansion",
+          desc:"A palm oil company offers a big lease to turn forest into plantation, with a factory and jobs. Nearby valleys already became endless rows of identical trees.",
+          info:"Palm oil is in many everyday products, so demand drives forest clearing. A monoculture grows just one tree type in rows and holds far less wildlife than natural forest.",
+          choices:[
+            { label:"Allow the lease on degraded land only", effects:{health:0,happiness:-4,environment:6,gdp:-6},
+              fact:"You restrict the lease to land that's already been logged or farmed before, rather than any standing forest. It's a real strategy used to steer palm oil expansion away from intact habitat — but degraded land is often less fertile, so the company may push back hard on yields before this deal is done." },
+            { label:"Approve the full lease", effects:{health:-4,happiness:8,environment:-24,gdp:16},
+              fact:"You sign the lease as written, and the plantation goes in over standing secondary forest. The jobs and lease payments show up fast. So does the habitat loss — palm oil expansion is one of the leading drivers of tropical deforestation globally, and monoculture plantations support only a small fraction of the wildlife a natural forest does." },
+            { label:"Reject the plantation", effects:{health:0,happiness:-10,environment:8,gdp:-10},
+              fact:"You turn the company away, and the forest stays standing. It's the cleanest outcome for the land, and it costs Fernwild real, badly needed jobs and lease income that a lot of residents were counting on this deal to provide." }
+          ]
+        },
+        {
+          id:"mercurymining", sprite:"pickaxe", title:"Gold Mining Mercury Contamination",
+          desc:"Gold miners upstream use mercury to separate gold from river silt. Fish from Fernwild's river now have worrying mercury levels, and the village has only one doctor.",
+          info:"Some small-scale miners use liquid mercury to catch tiny gold flakes. The leftover mercury washes downstream and builds up in fish, a process called bioaccumulation, then in people who eat them.",
+          choices:[
+            { label:"Shut down the dredges and seize equipment", effects:{health:10,happiness:-6,environment:14,gdp:-20},
+              fact:"You send a team upriver to dismantle the dredges and seize the mercury drums. It stops the contamination at the source, which matters — mercury from small-scale gold mining doesn't break down and keeps accumulating in fish and the people who eat them — but the miners rarely leave quietly, and enforcement this far upriver is genuinely dangerous work." },
+            { label:"Give miners mercury-free equipment", effects:{health:6,happiness:2,environment:6,gdp:-24},
+              fact:"You offer the miners subsidized gravity-separation equipment that gets the gold out without any mercury at all. It lets mining continue while cutting the contamination dramatically, and it's a real approach conservation groups use with small-scale miners — the equipment itself is expensive, and not every miner is willing to switch methods." },
+            { label:"Leave the miners alone", effects:{health:-16,happiness:2,environment:-16,gdp:8},
+              fact:"You decide the risk to rangers isn't worth it and let the dredges keep running. The miners are glad for the peace. The mercury isn't going anywhere, though — it settles into riverbed sediment for years and keeps working its way up the food chain long after any single mining season ends." }
+          ]
+        },
+        {
+          id:"roadfragmentation", sprite:"paw", title:"Road Threatens Jaguar Corridor",
+          desc:"A new logging road cuts through the last jaguar corridor for 200 miles. Jaguars have already been hit twice this month, and freight trucks will soon run it at night.",
+          info:"Big predators like jaguars need large, connected land to find food and mates. A road can split them into small, isolated groups that are much more likely to die out.",
+          choices:[
+            { label:"Build wildlife crossings and reroute the road", effects:{health:0,happiness:-4,environment:12,gdp:-18},
+              fact:"You redirect part of the route and add underpasses where the corridor is narrowest. Wildlife crossings are a proven, if expensive, way to keep a road from permanently splitting an animal population in two — the rerouting also adds real time and cost to a project the logging company wanted finished yesterday." },
+            { label:"Add speed limits and warning signs", effects:{health:-2,happiness:2,environment:2,gdp:-4},
+              fact:"You add lower speed limits and wildlife warning signs along the existing route, the cheapest possible fix. Signage does reduce roadkill somewhat, especially where drivers actually slow down for it — but it does nothing about the deeper problem of a hard road surface splitting a corridor animals need to move freely through." },
+            { label:"Finish the road as planned", effects:{health:-4,happiness:8,environment:-20,gdp:14},
+              fact:"You let the road go in exactly as surveyed, and trucks start rolling within the month. The trade access genuinely helps Fernwild's economy. Roads through intact forest are also one of the best-documented causes of habitat fragmentation, and a jaguar population split by traffic can decline for years before anyone notices the trend." }
+          ]
+        },
+        {
+          id:"bioprospecting", sprite:"flower", title:"Rare Orchid Poaching",
+          desc:"A rare medicinal orchid grows only on Fernwild's cloud-forest ridge. Collectors pay guides well to find it, and the wild plants are vanishing faster than scientists can study them.",
+          info:"Bioprospecting means searching nature for useful plants or chemicals. Without limits, popular species get taken from the wild before scientists understand them, and can disappear completely.",
+          choices:[
+            { label:"Limit ridge access to licensed guides", effects:{health:0,happiness:-6,environment:12,gdp:-8},
+              fact:"You limit ridge access to a small number of licensed, trained guides who report what they find. It slows the stripping considerably and keeps some income in local hands — some determined collectors still find their way around the restriction, since the ridge is large and rangers are few." },
+            { label:"Team up with a university to grow it", effects:{health:2,happiness:0,environment:6,gdp:-14},
+              fact:"You bring in botanists to propagate the orchid in cultivation, so collectors can eventually buy nursery-grown plants instead of wild ones. This kind of ex-situ cultivation is a real strategy for taking pressure off rare wild populations — it just takes years for the greenhouse-grown supply to catch up with demand." },
+            { label:"Let guiding continue for family income", effects:{health:0,happiness:6,environment:-18,gdp:8},
+              fact:"You leave the guiding trade unregulated, since it's become real income for several families on the ridge. The money is welcome. But a species collected faster than it can reproduce doesn't recover just because the people collecting it meant well — and once a wild population like this is gone, it's gone." }
+          ]
+        },
+        {
+          id:"flashflood", sprite:"drop", title:"Flash Flooding from Upstream Clearing",
+          desc:"Logging upstream removed the tree roots that held the hillsides. A flash flood just tore through Fernwild's lower district overnight, something elders say never used to happen.",
+          info:"Tree roots work like a sponge and an anchor, soaking up rain and holding soil on slopes. Without them, rain rushes straight downhill, so flash floods often follow logging.",
+          choices:[
+            { label:"Replant the upstream hills right away", effects:{health:-2,happiness:-4,environment:14,gdp:-16},
+              fact:"You start an emergency planting program on the cleared upstream slopes, using fast-growing native species to rebuild root systems as quickly as possible. It addresses the actual cause — tree roots are what held that hillside's water and soil in place — but new plantings take years to grow roots deep enough to matter much in the next big storm." },
+            { label:"Build flood walls around the lower district", effects:{health:4,happiness:0,environment:-6,gdp:-18},
+              fact:"You put concrete flood walls around the hardest-hit streets, protecting homes directly. It's fast, visible protection for the people living there right now — it does nothing about the bare upstream slopes still shedding water and silt every time it rains, so the barriers will be tested again, and again." },
+            { label:"Rebuild homes and hope for dry weather", effects:{health:-8,happiness:-10,environment:-4,gdp:-6},
+              fact:"You help families patch up and rebuild, and life goes back to something like normal. Nothing about the upstream slopes has changed, though, and a watershed stripped of its root systems doesn't become less flood-prone just because the next few months happen to be dry — it's a bet against the same math that caused this flood." }
+          ]
+        },
+        {
+          id:"fireants", sprite:"bug", title:"Invasive Fire Ant Colonies",
+          desc:"Aggressive fire ants, probably hidden in a shipment of plants, have taken over three farm plots. Two farmworkers needed the clinic, and ground-nesting birds have fled.",
+          info:"Invasive fire ants often sneak in with plants or soil, far from the things that keep them in check at home. They sting and can drive out native birds and insects.",
+          choices:[
+            { label:"Fund targeted bait on affected plots", effects:{health:6,happiness:-4,environment:6,gdp:-12},
+              fact:"You bring in targeted ant bait that colonies carry back to their queen, collapsing the colony from the inside without blanket-spraying the fields. It's precise and considerably gentler on everything else living in the soil, but it works over weeks, not days, so the stings keep happening while it takes hold." },
+            { label:"Spray insecticide across all farmland", effects:{health:-8,happiness:0,environment:-16,gdp:-4},
+              fact:"You have the whole farming belt sprayed with broad insecticide, and the fire ants die back fast and visibly. So does nearly everything else living in that soil — the beneficial insects, the native ant species that used to keep newcomers like this in check, and some of the pollinators the farms themselves depend on." },
+            { label:"Warn residents and let it run its course", effects:{health:-10,happiness:-12,environment:-6,gdp:0},
+              fact:"You post warnings and let people avoid the affected plots on their own judgment. It costs nothing upfront. Established fire ant colonies don't collapse on their own, though — left alone, they tend to expand their territory season after season, and the stings and the ground-nesting bird losses just keep compounding." }
+          ]
+        },
+        {
+          id:"ecotourism", sprite:"sun", title:"Ecotourism Boom Overwhelms the Trails",
+          desc:"A viral video of Fernwild's canopy walkway brings huge weekend crowds. The single trail is being trampled, and ferns are vanishing from the forest floor.",
+          info:"Ecotourism can pay for conservation when it is managed well. Too many visitors pack down soil, hurt plant roots, and scare off animals that dislike noise and crowds.",
+          choices:[
+            { label:"Cap daily visitors and add boardwalks", effects:{health:0,happiness:-6,environment:10,gdp:-8},
+              fact:"You limit how many visitors can enter each day and raise boardwalks over the most trampled sections. Capping visitor numbers is one of the most effective ways to protect a trail from being loved to death — turning some visitors away, and the ticket and lease income they'd have brought, is the real cost." },
+            { label:"Allow crowds and charge an entry fee", effects:{health:0,happiness:2,environment:-14,gdp:10},
+              fact:"You let visitor numbers grow freely and charge an entry fee to fund trail upkeep. The fees do bring in real money fast — but a trail this popular keeps getting trampled faster than any upkeep crew can repair it, and the forest floor along the busiest stretch is unlikely to fully recover." },
+            { label:"Close the trail to outside visitors", effects:{health:0,happiness:-10,environment:12,gdp:-16},
+              fact:"You close the canopy walkway to outside visitors altogether, letting the trampled ground recover completely. It's the surest way to stop the damage — it also means turning away all the tourism income and local guiding jobs the trail had only just started bringing in." }
+          ]
+        },
+        {
+          id:"bushmeathunting", sprite:"animalhead", title:"Bushmeat Hunting Empties the Understory",
+          desc:"Commercial hunters are setting wire snares along Fernwild's forest edge. Rangers counting animals this month could not find a single tapir track, where there used to be dozens.",
+          info:"Bushmeat is wild meat that forest communities have eaten for generations. If snares catch animals faster than they can breed, the forest goes silent, which scientists call empty forest syndrome.",
+          choices:[
+            { label:"Remove snares and fund ranger patrols", effects:{health:-2,happiness:-6,environment:14,gdp:-14},
+              fact:"You have rangers sweep the forest edge for snares and patrol regularly to keep new ones from going back up. It's one of the most direct ways to let a depleted population recover — it's also an ongoing cost, and snares are cheap enough that hunters can usually afford to keep replacing them." },
+            { label:"License small-scale subsistence hunting only", effects:{health:0,happiness:4,environment:-4,gdp:0},
+              fact:"You cap hunting to a licensed, small-scale subsistence quota for local families only, banning the high-volume commercial snare lines. It keeps some traditional hunting alive while cutting the worst of the pressure — a quota only works if it's actually enforced, and a few unlicensed lines are likely to keep operating quietly at the forest's edge." },
+            { label:"Leave hunting unregulated for livelihoods", effects:{health:0,happiness:6,environment:-20,gdp:8},
+              fact:"You decide not to interfere, since bushmeat hunting supports real income for families with few other options. That income keeps flowing. Slow-breeding forest animals like tapirs can't replace themselves as fast as efficient wire snares remove them, though, and 'empty forest syndrome' can take hold long before anyone notices the silence." }
+          ]
+        }
+      ]
+    },
+    swamp: {
+      name: "Mirelow",
+      tagline: "A stilt-built village threading the backwaters of a vast wetland.",
+      iconSprite: "lily",
+      previewClass: "prev-swamp",
+      previewSprites: [
+        { sprite:"lily", size:28 },
+        { sprite:"hut", size:42, palette:SWAMP_HUT_PALETTE },
+        { sprite:"lily", size:22 }
+      ],
+      decorSprites: ["lily","flower","lily","lily","flower","lily","lily"],
+      hutPalette: SWAMP_HUT_PALETTE,
+      hillPalette: SWAMP_HILL_PALETTE,
+      riverPalette: SWAMP_RIVER_PALETTE,
+      colors: { sky1:"#c9d9c0", sky2:"#e6ecd8", ground1:"#5a6b3f", ground2:"#3a4a28" },
+      events: [
+        {
+          id:"wetlanddrain", sprite:"shovel", title:"Wetland Drainage for Development",
+          desc:"A developer wants to drain 600 acres of marsh to build vacation homes. But that marsh soaked up last year's floods before they reached town.",
+          info:"Wetlands work like giant sponges. They soak up floodwater in storms and release it slowly. Draining one removes flood protection a town may not know it has.",
+          choices:[
+            { label:"Deny the drainage permit", effects:{health:0,happiness:-8,environment:14,gdp:-10},
+              fact:"You reject the permit and keep the marsh intact. Wetlands like this absorb and slow floodwater the way almost nothing built can replicate cheaply, so the decision protects the town's natural flood buffer — the denial also turns away a housing project a lot of residents were hoping would bring jobs and new neighbors." },
+            { label:"Allow building with wetland setbacks", effects:{health:-2,happiness:2,environment:-12,gdp:10},
+              fact:"You let the developer build, but only outside a protected setback that keeps the core marsh intact. It's a real middle path used in wetland permitting everywhere — the setback still shrinks the marsh's flood-absorbing capacity, just not as badly as building through the middle of it would have." },
+            { label:"Approve the full drainage project", effects:{health:-6,happiness:6,environment:-26,gdp:16},
+              fact:"You approve the project as proposed, and drainage crews move in within weeks. The housing and tax revenue arrive fast. What also arrives, the next time a big storm rolls through, is all the floodwater that marsh used to soak up on its own — now with nowhere left to go but somebody's street." }
+          ]
+        },
+        {
+          id:"waterhyacinth", sprite:"lily", spritePalette:{ p:"#6b8f3f" }, title:"Water Hyacinth Choking the Channels",
+          desc:"A pond plant released years ago has become a thick green mat across Mirelow's boat channels. The water underneath is running out of oxygen.",
+          info:"Water hyacinth is one of the world's most aggressive invasive plants. A patch can double in under two weeks, blocking sunlight and using up oxygen so fish suffocate.",
+          choices:[
+            { label:"Harvest the mats with machines", effects:{health:0,happiness:-2,environment:10,gdp:-16},
+              fact:"You bring in harvesting barges to physically pull the mats out of the water, opening the channels back up fast. It works immediately, which matters for a town that needs its boat routes clear — but water hyacinth grows so fast that harvested channels can re-choke within a season without repeat treatment." },
+            { label:"Release weevils to eat the plant", effects:{health:0,happiness:-4,environment:8,gdp:-10},
+              fact:"You release a species of weevil that feeds specifically on water hyacinth, a real and widely used biological control for exactly this plant. It's slower than harvesting and the channels stay choked for a while longer, but once established, the weevils keep working on their own without needing repeat funding." },
+            { label:"Leave it and hope it clears", effects:{health:-6,happiness:-12,environment:-20,gdp:-8},
+              fact:"You decide to wait it out, hoping the mat thins on its own. Water hyacinth almost never cooperates with that plan — it's considered one of the world's most aggressive invasive aquatic plants precisely because it can double its coverage in under two weeks under the right conditions, and the oxygen-starved water beneath it keeps getting worse the longer it sits." }
+          ]
+        },
+        {
+          id:"algaebloom", sprite:"flask", title:"Fertilizer Runoff Algae Bloom",
+          desc:"Farm fertilizer washing downstream has caused a smelly blue-green algae bloom. The boat launch is closed, and a dog that waded in got a bad rash.",
+          info:"Fertilizer runoff feeds algae blooms in lakes and swamps, too. Some blooms make toxins that can sicken pets and people, so green scum is a health warning.",
+          choices:[
+            { label:"Require buffer strips on upstream farms", effects:{health:6,happiness:-6,environment:12,gdp:-14},
+              fact:"You require upstream farms to plant vegetated buffer strips along the waterways feeding the slough. Buffer strips can filter out a large share of fertilizer runoff before it ever reaches open water, addressing the actual source of the bloom — but it takes a full growing season or more before the buffers are established enough to make a visible difference." },
+            { label:"Aerate and treat the slough", effects:{health:4,happiness:0,environment:4,gdp:-20},
+              fact:"You install aerators and apply an algae treatment straight to the slough, clearing the bloom in days rather than seasons. It's fast relief for the smell and the closed boat launch — it does nothing about the fertilizer still washing downstream, so without another fix upstream, this is a bill you'll likely be paying again next season." },
+            { label:"Close the launch and wait", effects:{health:-8,happiness:-14,environment:-8,gdp:-6},
+              fact:"You close the launch and post warnings, letting the bloom run its course. Algae blooms can persist for weeks or months depending on conditions, and some blue-green varieties release toxins that make the water genuinely unsafe for people and pets well after the smell suggests it's improving." }
+          ]
+        },
+        {
+          id:"gatorpoaching", sprite:"gatorhead", title:"Alligator Poaching for Leather",
+          desc:"Poachers are hunting alligators out of season and selling the hides. Mirelow's gators, which keep nutria and invasive fish in check, are getting scarce.",
+          info:"Alligators are a keystone species, meaning the whole food web depends on them. Without gators, nutria and invasive fish can multiply and cause new problems.",
+          choices:[
+            { label:"Fund night patrols in poaching season", effects:{health:-2,happiness:-4,environment:14,gdp:-16},
+              fact:"You put wardens out on the water after dark through the whole poaching season. Consistent night patrols are one of the most effective deterrents against illegal hide hunting there is, according to wildlife enforcement data — funding a patrol boat and crew for months at a stretch is also a real, recurring cost for a small town's budget." },
+            { label:"Create a licensed hide-tag program", effects:{health:0,happiness:2,environment:2,gdp:-6},
+              fact:"You create a legal, tagged harvest program that lets a limited, sustainable number of hides go to market through official channels. Regulated alligator harvest programs are a real, established wildlife management tool that funds conservation while easing pressure on illegal poaching — the population still takes a small, deliberate hit every season under this plan." },
+            { label:"Skip it, the backwaters are too big", effects:{health:0,happiness:4,environment:-22,gdp:4},
+              fact:"You decide the backwaters are too vast and too remote to meaningfully patrol, so enforcement quietly lapses. The poachers notice fast. Alligators sit at the top of the wetland food web, and a population thinned out enough lets nutria and invasive fish numbers climb unchecked, throwing off a balance that took decades to settle." }
+          ]
+        },
+        {
+          id:"peatfire", sprite:"flame", spritePalette:{ f:"#8a6a2f", o:"#c9a441" }, title:"Smoldering Peat Fire",
+          desc:"A brush fire never went out. It sank into the peat soil and is still smoldering underground, with smoke now rising a quarter mile away.",
+          info:"Peat is plant material that built up over thousands of years in wetlands. It can smolder underground for weeks or months with no flames showing, and the fire can pop up again.",
+          choices:[
+            { label:"Flood the peat to smother the fire", effects:{health:2,happiness:-6,environment:8,gdp:-18},
+              fact:"You pump water from the slough to fully saturate the smoldering peat bed. Flooding is one of the only ways to truly extinguish a deep peat fire rather than just suppress it, since these fires can otherwise smolder for months or even years underground — the pumping itself is a major, sustained expense for a town this size." },
+            { label:"Dig trenches and let it burn out", effects:{health:-6,happiness:-4,environment:-6,gdp:-8},
+              fact:"You dig trenches down to mineral soil to stop the fire's underground spread, then let the contained area burn itself out. It's cheaper than flooding and keeps the fire from reaching new ground — but the peat inside the trench line keeps smoldering and smoking for a long, unpredictable stretch of time." },
+            { label:"Watch air quality and wait", effects:{health:-14,happiness:-10,environment:-14,gdp:0},
+              fact:"You post air quality warnings and hope the fire exhausts its fuel on its own. Peat is an extremely dense, slow-burning fuel source, and an unmanaged peat fire can keep smoldering and releasing smoke for a genuinely long time — long enough that 'waiting it out' can mean months of poor air quality for anyone living nearby." }
+          ]
+        },
+        {
+          id:"mercuryindustrial", sprite:"drop", title:"Old Industrial Site Leaching Mercury",
+          desc:"An old tannery left uncapped sludge pits. After heavy rains, mercury is seeping into the marsh where many fishing families get their food.",
+          info:"Old factories sometimes left waste without safe storage, and heavy rain can stir it loose decades later. Mercury builds up in fish over time, which puts people who eat them at risk.",
+          choices:[
+            { label:"Fund a full cleanup and cap the pits", effects:{health:10,happiness:-8,environment:12,gdp:-26},
+              fact:"You commit town funds to properly capping and remediating the old tannery site, stopping the leaching at its source. It's the only option that actually fixes the problem rather than managing around it — remediation on an old industrial site like this is also one of the most expensive line items a small town budget can take on." },
+            { label:"Post fish warnings and keep testing", effects:{health:-6,happiness:-8,environment:-4,gdp:-4},
+              fact:"You post advisories warning residents how much marsh fish is safe to eat and start regular water testing. It's cheap and gives people information to protect themselves today — the mercury keeps leaching the whole time, since nothing about the actual source has changed, so the advisory list only ever gets longer." },
+            { label:"Do nothing, the owner is long gone", effects:{health:-18,happiness:-6,environment:-14,gdp:2},
+              fact:"You decide that with the original owner untraceable, there's no one left to hold responsible, so the site goes unaddressed. Mercury doesn't break down in the environment — it accumulates in fish tissue over time, meaning every season the leak continues, the fish families rely on for food get measurably more contaminated." }
+          ]
+        },
+        {
+          id:"mosquitooutbreak", sprite:"bug", spritePalette:{ f:"#4a5a3f" }, title:"Mosquito-Borne Disease Outbreak",
+          desc:"Standing water after the wet season has become a mosquito nursery. The clinic has confirmed several cases of a mosquito-borne illness not seen here in over ten years.",
+          info:"Mosquitoes lay eggs in still water, so poor drainage after rain creates new breeding spots fast. More mosquitoes means more chances to spread disease.",
+          choices:[
+            { label:"Treat standing water with larvicide", effects:{health:10,happiness:-2,environment:-4,gdp:-10},
+              fact:"You treat the confirmed standing-water sites with a larvicide that targets mosquito larvae specifically, breaking the outbreak's cycle at its source. It's precise and effective against the immediate threat, with only a mild ecological cost compared to broader chemical control — new standing water can still start the cycle over if it's missed." },
+            { label:"Drain and fill the worst sites", effects:{health:8,happiness:-6,environment:-10,gdp:-14},
+              fact:"You physically drain and fill the worst offending sites, permanently removing mosquito breeding grounds rather than just treating them. It's a lasting fix for those specific spots — filling wetland-adjacent low spots also removes habitat some native species rely on, and it's considerably more expensive and disruptive than larvicide alone." },
+            { label:"Hand out repellent and warnings", effects:{health:-14,happiness:-8,environment:2,gdp:-2},
+              fact:"You hand out repellent and post public health advisories, leaving the standing water itself untouched. It's the cheapest option and asks the least of the town's budget — mosquito-borne illness clusters tend to keep growing as long as the breeding sites stay wet, though, so this mostly buys time rather than solving anything." }
+          ]
+        },
+        {
+          id:"illegaldumping", sprite:"bin", title:"Illegal Dumping Fouls the Backwater",
+          desc:"Someone is dumping old appliances and drums of strange liquid at a remote bayou bend at night. The trash is drifting toward channels where kids swim.",
+          info:"Dumped waste, especially chemical drums, can leak into water for years. Swamp water moves slowly and does not flush pollution away like a fast river, so it spreads and lingers.",
+          choices:[
+            { label:"Clean up the site and add cameras", effects:{health:4,happiness:-4,environment:10,gdp:-14},
+              fact:"You haul out the dumped waste and mount cameras at the bend to catch whoever's responsible. It removes the immediate hazard and should deter repeat dumping — cameras and cleanup crews both cost real money, and remote bayou bends are easy for a determined dumper to simply relocate to." },
+            { label:"Post warning signs and test sometimes", effects:{health:-6,happiness:2,environment:-4,gdp:0},
+              fact:"You post signs warning people away from the bend and schedule occasional water testing. It's a low-cost stopgap that at least keeps people informed — the dumped waste itself stays right where it is, slowly leaching into water that still flows toward the swimming channels downstream." },
+            { label:"Ignore it, you can't catch them", effects:{health:-12,happiness:-8,environment:-14,gdp:2},
+              fact:"You decide that without catching the culprit red-handed, there's not much to act on, so the dumping continues. The drums keep sitting in slow-moving water that doesn't flush contaminants out the way a river would, and whatever's inside them keeps spreading a little further with every rain." }
+          ]
+        },
+        {
+          id:"leveeweak", sprite:"warning", title:"Aging Levee Threatens to Fail",
+          desc:"The old levee protecting Mirelow's lowest streets is slumping, and a crack now fits a hand. Meanwhile the wet season looks like one of the heaviest in ten years.",
+          info:"Levees hold back water in high-flow seasons, but they need regular repair. A weak levee can fail suddenly, so engineers treat visible cracks as an urgent warning.",
+          choices:[
+            { label:"Pay for emergency levee repairs now", effects:{health:4,happiness:-6,environment:-4,gdp:-20},
+              fact:"You pay for immediate reinforcement work on the cracked section before the wet season peaks. It's the most reliable way to prevent a sudden failure — the repair is also expensive and disruptive, closing the road on top of the levee for weeks while crews work." },
+            { label:"Evacuate the lowest streets", effects:{health:8,happiness:-14,environment:0,gdp:-8},
+              fact:"You move families out of the lowest streets until the levee can be properly assessed, protecting people directly from the worst-case scenario. It's disruptive and asks a lot of families who may not want to leave their homes — the levee itself is still cracked and unrepaired the whole time they're away." },
+            { label:"Watch the crack and hope it holds", effects:{health:-10,happiness:4,environment:-2,gdp:2},
+              fact:"You keep an eye on the crack with regular inspections but leave the levee as-is, avoiding the cost and disruption of repair work. Engineers generally don't recommend watching and waiting once a crack is already wide enough to see — a levee that's already visibly failing can go from a slow slump to a sudden breach without much additional warning." }
+          ]
+        }
+      ]
+    }
+  };
+
+  const ROUNDS_PER_GAME = 6;
+  const STAT_KEYS = ["health","happiness","environment","gdp"];
+  const STAT_ICONS = { health:"heart", happiness:"smiley", environment:"leaf", gdp:"coin" };
+
+  /* ============================================================
+     CAMPAIGN MODE DATA
+     Milestone buildings the player can construct between levels,
+     each permanently added to their town, and each one unlocking a
+     tied-in special event that only appears once it's been built.
+  ============================================================ */
+  const ZONE_SHORT = { coastal:"Fishing town by the sea", desert:"Oasis town on the sand", rainforest:"Canopy village in the jungle", swamp:"Stilt village in the wetlands" };
+
+  const BUILDINGS = [
+    { key:"market", name:"Market Row", icon:"coin", zone:"forest", targetStat:"gdp",
+      blurb:"Trade comes to town." },
+    { key:"park", name:"Town Park", icon:"flower", zone:"forest", targetStat:"happiness",
+      blurb:"Green space for everyone." },
+    { key:"school", name:"Schoolhouse", icon:"star", zone:"forest", targetStat:"environment",
+      blurb:"Teaches the next generation." },
+    { key:"clinic", name:"Clinic", icon:"heart", zone:"forest", targetStat:"health",
+      blurb:"Keeps villagers healthy." },
+    { key:"harbor", name:"Harbor Docks", icon:"wave", zone:"coastal", targetStat:"gdp",
+      blurb:"Boats, fish and trade." }
+  ];
+
+  const SPECIAL_EVENTS = {
+    market: {
+      id:"sp_marketboom", sprite:"coin", zone:"forest", title:"Market Boom Strains the Land",
+      desc:"Traders from far away now flood {TOWN}'s market every weekend. Business is booming, but the road and fields are getting trampled.",
+      info:"When a place gets popular fast, crowds and trash can wear down the land that drew people there. Real tourist towns call this overtourism.",
+      choices:[
+        { label:"Pave a proper access road", effects:{health:0,happiness:6,environment:-12,gdp:2},
+          fact:"A paved road handles the traffic and cuts down on dust, but it also means more rain runs straight off the surface instead of soaking into the ground." },
+        { label:"Let the market keep growing as-is", effects:{health:-4,happiness:4,environment:-14,gdp:10},
+          fact:"You let the boom ride. The stalls bring in real money, but the unpaved road and trampled fields around it keep getting worse with every weekend crowd." },
+        { label:"Cap the number of market days per week", effects:{health:0,happiness:-8,environment:6,gdp:-10},
+          fact:"Fewer market days means the land gets time to recover between crowds, but traders — and the shoppers who follow them — start looking elsewhere." }
+      ]
+    },
+    park: {
+      id:"sp_parkcrowd", sprite:"flower", zone:"forest", title:"Everyone Wants a Piece of the Park",
+      desc:"{TOWN}'s new park is a huge hit. Now the grass is dying, the trash bins overflow, and the ducks beg from everyone.",
+      info:"Crowds trampling grass and people feeding wildlife can hurt the nature a park was built to show off. Parks need regular care, not just planting.",
+      choices:[
+        { label:"Add paved paths and more trash cans", effects:{health:2,happiness:4,environment:-6,gdp:-10},
+          fact:"Paths steer foot traffic away from fragile grass and the extra bins cut down on litter, but both cost money to install and maintain." },
+        { label:"Leave it open and let people enjoy it freely", effects:{health:-2,happiness:8,environment:-16,gdp:2},
+          fact:"Visitors love the freedom, but with no paths or limits, worn-bare dirt patches spread and the pond keeps getting more trash and bread than it can handle." },
+        { label:"Limit visiting hours so the park can recover", effects:{health:0,happiness:-10,environment:10,gdp:-4},
+          fact:"Shorter hours give the grass and pond a real chance to recover, but plenty of townsfolk grumble about losing their favorite evening spot." }
+      ]
+    },
+    school: {
+      id:"sp_schoolrecycle", sprite:"star", zone:"forest", title:"Students Launch a Recycling Drive",
+      desc:"The science class wants to start a town-wide recycling and composting program. They need {TOWN} to pay for sorting bins and a collection route.",
+      info:"Recycling only works with a full system to sort, collect, and process it. Without that, mixed-up bins just end up in the landfill anyway.",
+      choices:[
+        { label:"Fully fund the student program", effects:{health:2,happiness:6,environment:14,gdp:-24},
+          fact:"With real bins and a real collection route, the program actually works — but building that infrastructure from scratch is genuinely expensive for a small town budget." },
+        { label:"Partial funding, kids raise the rest", effects:{health:0,happiness:2,environment:4,gdp:-8},
+          fact:"A scaled-down version gets built with bake-sale money and secondhand bins. It helps a little, but without a real truck route, most of it still ends up mixed with regular trash." },
+        { label:"Turn it down, the budget's too tight", effects:{health:0,happiness:-10,environment:-6,gdp:6},
+          fact:"You save the money, but the students (and a fair number of parents) are loudly disappointed, and the town's trash pile keeps growing exactly as before." }
+      ]
+    },
+    clinic: {
+      id:"sp_clinicdemand", sprite:"heart", zone:"forest", title:"Clinic Overwhelmed by New Patients",
+      desc:"{TOWN}'s clinic now treats patients from three nearby hamlets too. The waiting room is packed, the staff are worn out, and the clinic needs more clean water.",
+      info:"A service built for a small group can get overloaded when many more people use it. The service is good, but growing it always costs resources somewhere else.",
+      choices:[
+        { label:"Hire more staff and expand hours", effects:{health:14,happiness:4,environment:0,gdp:-20},
+          fact:"More hands on deck means shorter waits and better care, paid for with a real, ongoing chunk of the town budget." },
+        { label:"Drill a dedicated well for the clinic", effects:{health:8,happiness:0,environment:-10,gdp:-6},
+          fact:"A dedicated water source keeps the clinic running smoothly, but drilling a new well draws down the same aquifer everyone else depends on." },
+        { label:"Refer overflow patients elsewhere", effects:{health:-8,happiness:-6,environment:0,gdp:4},
+          fact:"Turning away patients saves money today, but the neighboring hamlets — and a fair number of your own villagers — are left without reliable care." }
+      ]
+    },
+    harbor: {
+      id:"sp_harborhitchhiker", sprite:"wave", zone:"coastal", title:"Port Traffic Brings a Hitchhiker",
+      desc:"A cargo ship dumped its ballast water in {TOWN}'s bay. Now divers spot a fast-spreading, unknown algae on the reef.",
+      info:"Ballast water is water ships carry for balance and dump at their destination. It often carries sea creatures from far away, which can become invasive species.",
+      choices:[
+        { label:"Require ships to treat ballast water", effects:{health:0,happiness:-4,environment:12,gdp:-14},
+          fact:"Treatment systems kill off hitchhiking organisms before they're ever released, but retrofitting the harbor to require and check it isn't cheap." },
+        { label:"Send divers to clear the patch now", effects:{health:-2,happiness:2,environment:8,gdp:-10},
+          fact:"Hand-clearing the current patch helps immediately, but without a ballast rule, the next ship can bring the exact same problem right back." },
+        { label:"Wait and see before spending money", effects:{health:0,happiness:4,environment:-16,gdp:2},
+          fact:"You save money for now. Unfamiliar species with no natural predators in a new reef often don't need long to spread past the point where 'waiting' was ever a real option." }
+      ]
+    }
+  };
+
+  /* ============================================================
+     STATE
+  ============================================================ */
+  let state = null;
+  let activeMode = "quick"; // "quick" or "campaign" — which mode currently owns the shared game screen
+  let campaign = null;
+  const CAMPAIGN_BEST_KEY = "ecologic-campaign-best";
+
+  function newState(biomeKey){
+    return {
+      biomeKey: biomeKey,
+      round: 0,
+      stats: { health:70, happiness:70, environment:70, gdp:70 },
+      queue: shuffle(BIOMES[biomeKey].events.slice()).slice(0, ROUNDS_PER_GAME),
+      recap: [], // {eventTitle, sprite, spritePalette, choiceLabel, fact}
+      currentEvent: null,
+      gameOver: false
+    };
+  }
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+
+  function clamp(n){ return Math.max(0, Math.min(100, n)); }
+
+  /* ============================================================
+     SCREEN NAV
+  ============================================================ */
+  function showScreen(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  /* ============================================================
+     TITLE
+  ============================================================ */
+  let pendingFlow = "quick"; // "quick" or "campaign" — decides what the avatar screen's Continue button does next
+  document.getElementById("btn-start").addEventListener("click", ()=>{
+    pendingFlow = "quick";
+    buildAvatarScreen();
+    showScreen("screen-avatar");
+  });
+  document.getElementById("btn-campaign").addEventListener("click", ()=>{
+    pendingFlow = "campaign";
+    buildAvatarScreen();
+    showScreen("screen-avatar");
+  });
+  document.getElementById("btn-howto").addEventListener("click", ()=>{
+    document.getElementById("howto-modal").classList.add("active");
+  });
+  document.getElementById("btn-close-howto").addEventListener("click", ()=>{
+    document.getElementById("howto-modal").classList.remove("active");
+  });
+
+  document.getElementById("btn-event-info").addEventListener("click", ()=>{
+    const ev = activeMode === "campaign"
+      ? (campaign && campaign.currentEvent)
+      : (state && state.currentEvent);
+    if(!ev) return;
+    document.getElementById("info-modal-title").textContent = fillTownName(ev.title);
+    document.getElementById("info-modal-text").textContent =
+      fillTownName(ev.info) || "No extra background on this one yet — but the choices above are based on how towns really handle it.";
+    document.getElementById("info-modal").classList.add("active");
+  });
+  document.getElementById("btn-close-info").addEventListener("click", ()=>{
+    document.getElementById("info-modal").classList.remove("active");
+  });
+
+  /* ============================================================
+     BIOME SELECT
+  ============================================================ */
+  function buildBiomeGrid(){
+    const grid = document.getElementById("biome-grid");
+    grid.innerHTML = "";
+    Object.keys(BIOMES).forEach(key=>{
+      const b = BIOMES[key];
+      const previewIcons = b.previewSprites.map(p=>
+        pixelSVG(p.sprite, { size:p.size, paletteOverride:p.palette || {} })
+      ).join("");
+      const card = document.createElement("div");
+      card.className = "biome-card";
+      card.innerHTML = `
+        <div class="biome-preview ${b.previewClass}">
+          <div class="biome-preview-row">${previewIcons}</div>
+        </div>
+        <div class="biome-card-body">
+          <h3>${pixelSVG(b.iconSprite,{size:16})} ${b.name}</h3>
+          <p>${b.tagline}</p>
+        </div>
+      `;
+      card.addEventListener("click", ()=> startGame(key));
+      grid.appendChild(card);
+    });
+  }
+
+  /* ============================================================
+     GAME
+  ============================================================ */
+  function startGame(biomeKey){
+    activeMode = "quick";
+    state = newState(biomeKey);
+    applyBiomeVisuals(biomeKey);
+    updateMayor();
+    document.getElementById("round-total").textContent = ROUNDS_PER_GAME;
+    updateStatsUI();
+    showScreen("screen-game");
+    nextRound();
+  }
+
+  function applyBiomeVisuals(biomeKey){
+    const b = BIOMES[biomeKey];
+    document.querySelector("#scene .sky").style.background =
+      `linear-gradient(${b.colors.sky1}, ${b.colors.sky2})`;
+    document.querySelector("#scene .ground").style.background =
+      `linear-gradient(${b.colors.ground1}, ${b.colors.ground2})`;
+
+    document.getElementById("hills").innerHTML =
+      pixelSVGStretch("hillrange", { paletteOverride: b.hillPalette });
+
+    const decorRow = document.getElementById("decor-row");
+    decorRow.innerHTML = b.decorSprites.map((s,i)=>
+      pixelSVG(s, { size: 26 + (i % 3) * 8 })
+    ).join("");
+
+    // A small "neighborhood": a mix of house shapes and sizes, with a
+    // couple set slightly back and dimmed to fake depth, instead of three
+    // identical evenly-spaced huts.
+    const houseLayout = [
+      { variant:"hut3", size:30, back:true },
+      { variant:"hut",  size:46, back:false },
+      { variant:"hut2", size:52, back:false },
+      { variant:"hut3", size:34, back:true },
+      { variant:"hut",  size:42, back:false },
+      { variant:"hut2", size:30, back:true }
+    ];
+    const hutsRow = document.getElementById("huts-row");
+    hutsRow.innerHTML = houseLayout.map(h=>
+      '<span class="house'+(h.back ? ' back' : '')+'">' +
+      pixelSVG(h.variant, { size:h.size, paletteOverride:b.hutPalette }) +
+      '</span>'
+    ).join("");
+
+    // A river (or, in the desert, a dry sandy wash) winding through the
+    // village. Coastal has no riverPalette since it's already all water.
+    const riverEl = document.getElementById("river");
+    if(b.riverPalette){
+      riverEl.style.display = "block";
+      riverEl.innerHTML = pixelSVGStretch("river", { paletteOverride: b.riverPalette });
+    } else {
+      riverEl.style.display = "none";
+      riverEl.innerHTML = "";
+    }
+
+    // A few slow-drifting clouds and a bird or two, purely decorative.
+    const cloudDefs = [
+      { top:"6%",  size:60, dur:"42s", delay:"0s" },
+      { top:"20%", size:42, dur:"55s", delay:"-20s" },
+      { top:"2%",  size:34, dur:"48s", delay:"-34s" }
+    ];
+    document.getElementById("clouds").innerHTML = cloudDefs.map(c=>
+      '<span class="cloud" style="top:'+c.top+'; animation-duration:'+c.dur+'; animation-delay:'+c.delay+';">' +
+      pixelSVG("cloud", { size:c.size }) + '</span>'
+    ).join("");
+
+    const birdDefs = [
+      { top:"12%", size:16, dur:"24s", delay:"-4s" },
+      { top:"20%", size:13, dur:"29s", delay:"-16s" }
+    ];
+    document.getElementById("birds").innerHTML = birdDefs.map(bd=>
+      '<span class="bird" style="top:'+bd.top+'; animation-duration:'+bd.dur+'; animation-delay:'+bd.delay+';">' +
+      pixelSVG("bird", { size:bd.size }) + '</span>'
+    ).join("");
+  }
+
+  function nextRound(){
+    if(state.round >= state.queue.length){
+      endGame(false);
+      return;
+    }
+    const ev = state.queue[state.round];
+    state.currentEvent = ev;
+    document.getElementById("round-num").textContent = state.round + 1;
+    document.getElementById("event-badge").innerHTML = pixelSVG(ev.sprite, { size:64, paletteOverride: ev.spritePalette || {} });
+    document.getElementById("event-title").textContent = ev.title;
+    document.getElementById("event-desc").textContent = ev.desc;
+
+    const list = document.getElementById("choice-list");
+    list.innerHTML = "";
+    ev.choices.forEach((choice, idx)=>{
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = choice.label;
+      btn.addEventListener("click", ()=> pickChoice(idx));
+      list.appendChild(btn);
+    });
+
+    document.getElementById("choice-view").style.display = "";
+    document.getElementById("outcome-panel").classList.remove("active");
+  }
+
+  function pickChoice(idx){
+    const ev = state.currentEvent;
+    const choice = ev.choices[idx];
+
+    // apply effects
+    const deltas = {};
+    STAT_KEYS.forEach(k=>{
+      const d = choice.effects[k] || 0;
+      deltas[k] = d;
+      state.stats[k] = clamp(state.stats[k] + d);
+    });
+
+    state.recap.push({
+      eventTitle: ev.title,
+      sprite: ev.sprite,
+      spritePalette: ev.spritePalette || {},
+      choiceLabel: choice.label,
+      fact: choice.fact
+    });
+
+    updateStatsUI();
+    showOutcome(choice, deltas);
+  }
+
+  // Longer "Why It Matters" explanations stay readable: the first sentence is
+  // a bold headline, and the rest is split into short paragraphs.
+  function renderFactText(el, text){
+    el.innerHTML = "";
+    const sentences = text.match(/[^.!?]+[.!?]+(?:["')\]]+)?\s*|[^.!?]+$/g) || [text];
+    const head = document.createElement("span");
+    head.className = "fact-head";
+    head.textContent = sentences[0].trim();
+    el.appendChild(head);
+    for(let i = 1; i < sentences.length; i += 2){
+      const para = document.createElement("span");
+      para.className = "fact-para";
+      para.textContent = sentences.slice(i, i + 2).join("").trim();
+      el.appendChild(para);
+    }
+  }
+
+  function buildDeltaChip(k, d){
+    const chip = document.createElement("div");
+    chip.className = "delta-chip " + (d>0?"pos":(d<0?"neg":"zero"));
+    const label = k === "gdp" ? "GDP" : k[0].toUpperCase() + k.slice(1);
+    chip.innerHTML = pixelSVG(STAT_ICONS[k], {size:18}) +
+      '<span class="delta-val">' + (d>0?"+":"") + d + '</span>' +
+      '<span class="delta-label">' + label + '</span>';
+    return chip;
+  }
+
+  function showOutcome(choice, deltas){
+    document.getElementById("choice-view").style.display = "none";
+    const panel = document.getElementById("outcome-panel");
+    panel.classList.add("active");
+    document.getElementById("outcome-title").textContent = "You chose: " + choice.label;
+
+    const chipWrap = document.getElementById("outcome-deltas");
+    chipWrap.innerHTML = "";
+    STAT_KEYS.forEach(k=> chipWrap.appendChild(buildDeltaChip(k, deltas[k])));
+
+    renderFactText(document.getElementById("outcome-fact-text"), choice.fact);
+
+    const btn = document.getElementById("btn-continue");
+    btn.onclick = ()=>{
+      state.round++;
+      if(checkCollapse()) return;
+      nextRound();
+    };
+  }
+
+  function checkCollapse(){
+    const s = state.stats;
+    const name = BIOMES[state.biomeKey].name;
+    let reason = null;
+    if(s.health <= 0) reason = `Your villagers' health has collapsed. Families have fled ${name} in search of safer ground.`;
+    else if(s.environment <= 0) reason = `The environment has been pushed past its limit. The land around ${name} can no longer sustain life.`;
+    else if(s.happiness <= 0) reason = `Morale has completely collapsed. ${name} has emptied out overnight.`;
+    else if(s.gdp <= 0) reason = `${name}'s economy has collapsed. Without income, the village can no longer function.`;
+
+    if(reason){
+      endGame(true, reason);
+      return true;
+    }
+    return false;
+  }
+
+  /* ============================================================
+     STATS UI
+  ============================================================ */
+  function updateStatsUI(){
+    const stats = activeMode === "campaign" ? campaign.stats : state.stats;
+    STAT_KEYS.forEach(k=>{
+      const v = stats[k];
+      document.getElementById("val-"+k).textContent = v;
+      document.getElementById("bar-"+k).style.width = v + "%";
+    });
+  }
+
+  /* ============================================================
+     END GAME
+  ============================================================ */
+  function endGame(collapsed, collapseReason){
+    showScreen("screen-end");
+    const s = state.stats;
+    const avg = Math.round((s.health + s.happiness + s.environment + s.gdp) / 4);
+
+    let title, sub, iconKey, iconPalette = {};
+    if(collapsed){
+      title = "Village Collapse";
+      sub = collapseReason;
+      iconKey = "explosion";
+    } else if(avg >= 78){
+      title = "Thriving Utopia";
+      sub = `${BIOMES[state.biomeKey].name} flourished under your leadership — a model of balance between people, planet, and prosperity.`;
+      iconKey = "star";
+    } else if(avg >= 58){
+      title = "Resilient Community";
+      sub = `${BIOMES[state.biomeKey].name} weathered every disaster and came out standing, even if a few scars remain.`;
+      iconKey = "leaf";
+    } else if(avg >= 38){
+      title = "Struggling but Surviving";
+      sub = `${BIOMES[state.biomeKey].name} is battered but still standing. Some tough trade-offs left lasting damage.`;
+      iconKey = "warning";
+    } else {
+      title = "Village in Crisis";
+      sub = `${BIOMES[state.biomeKey].name} barely held together. The choices made here will take years to recover from.`;
+      iconKey = "warning";
+      iconPalette = { f:"#c0503f" };
+    }
+
+    document.getElementById("end-icon").innerHTML = avatarSVG(48) + " " + pixelSVG(iconKey, { size:56, paletteOverride:iconPalette });
+    document.getElementById("end-title").textContent = title;
+    document.getElementById("end-sub").textContent = sub;
+
+    const endStats = document.getElementById("end-stats");
+    endStats.innerHTML = "";
+    STAT_KEYS.forEach(k=>{
+      const wrap = document.createElement("div");
+      wrap.className = "stat " + k;
+      wrap.style.minWidth = "140px";
+      wrap.innerHTML = `
+        <div class="stat-label"><span class="stat-name">${pixelSVG(STAT_ICONS[k],{size:15})} ${k[0].toUpperCase()+k.slice(1)}</span><span>${s[k]}</span></div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${s[k]}%"></div></div>
+      `;
+      endStats.appendChild(wrap);
+    });
+
+    const recapList = document.getElementById("recap-list");
+    recapList.innerHTML = "";
+    state.recap.forEach(r=>{
+      const li = document.createElement("li");
+      const icon = pixelSVG(r.sprite, { size:20, paletteOverride:r.spritePalette || {} });
+      li.innerHTML = `<span class="recap-icon">${icon}</span><b>${r.eventTitle}</b> — chose "${r.choiceLabel}". ${r.fact}`;
+      recapList.appendChild(li);
+    });
+  }
+
+  document.getElementById("btn-play-again").addEventListener("click", ()=>{
+    startGame(state.biomeKey);
+  });
+  document.getElementById("btn-new-biome").addEventListener("click", ()=>{
+    buildBiomeGrid();
+    showScreen("screen-biome");
+  });
+
+  /* ============================================================
+     PAUSE / RESTART / MENU
+  ============================================================ */
+  function pauseGame(){
+    document.getElementById("pause-overlay").classList.add("active");
+  }
+  function resumeGame(){
+    document.getElementById("pause-overlay").classList.remove("active");
+  }
+
+  function showConfirm(text, onYes){
+    const modal = document.getElementById("confirm-modal");
+    document.getElementById("confirm-text").textContent = text;
+    modal.classList.add("active");
+
+    const yesBtn = document.getElementById("btn-confirm-yes");
+    const noBtn = document.getElementById("btn-confirm-no");
+
+    function cleanup(){
+      modal.classList.remove("active");
+      yesBtn.removeEventListener("click", yesHandler);
+      noBtn.removeEventListener("click", noHandler);
+    }
+    function yesHandler(){ cleanup(); onYes(); }
+    function noHandler(){ cleanup(); }
+
+    yesBtn.addEventListener("click", yesHandler);
+    noBtn.addEventListener("click", noHandler);
+  }
+
+  function restartVillage(){
+    showConfirm("Restart this village from the beginning?", ()=>{
+      resumeGame();
+      startGame(state.biomeKey);
+    });
+  }
+
+  function returnToMenu(){
+    showConfirm("Return to the main menu? Your current progress will be lost.", ()=>{
+      resumeGame();
+      state = null;
+      showScreen("screen-title");
+    });
+  }
+
+  // No in-progress game to lose from the biome-select or end screens, so
+  // these jump straight back to the title without a confirm prompt.
+  function goToTitle(){
+    state = null;
+    campaign = null;
+    activeMode = "quick";
+    showScreen("screen-title");
+  }
+
+  document.getElementById("btn-pause").addEventListener("click", pauseGame);
+  document.getElementById("btn-resume").addEventListener("click", resumeGame);
+  document.getElementById("btn-restart").addEventListener("click", ()=>{
+    if(activeMode === "campaign") restartCampaign(); else restartVillage();
+  });
+  document.getElementById("btn-pause-restart").addEventListener("click", ()=>{
+    if(activeMode === "campaign") restartCampaign(); else restartVillage();
+  });
+  document.getElementById("btn-menu").addEventListener("click", ()=>{
+    if(activeMode === "campaign") campaignReturnToMenu(); else returnToMenu();
+  });
+  document.getElementById("btn-pause-menu").addEventListener("click", ()=>{
+    if(activeMode === "campaign") campaignReturnToMenu(); else returnToMenu();
+  });
+  document.getElementById("btn-biome-menu").addEventListener("click", goToTitle);
+  document.getElementById("btn-end-menu").addEventListener("click", goToTitle);
+
+  // Esc toggles pause while in-game
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Escape" && document.getElementById("screen-game").classList.contains("active")){
+      const overlay = document.getElementById("pause-overlay");
+      if(overlay.classList.contains("active")) resumeGame();
+      else if(!document.getElementById("confirm-modal").classList.contains("active")) pauseGame();
+    }
+  });
+
+  /* ============================================================
+     AVATAR — built from the same pixel-grid engine
+  ============================================================ */
+  const AV = {
+    skin:["#f6d5b5","#e8b98f","#c68e5f","#a0673f","#7a4a2b","#4f2f1c"],
+    hair:["#2b1d14","#6b3f1e","#c9a13a","#c0503f","#8a8a9a","#4a86c9"],
+    shirt:["#4a9d5f","#4a86c9","#c0503f","#d9a441","#8a5ac9","#2b2b2b"],
+    styles:["Short","Long","Spiky","Cap"],
+    accs:["None","Glasses","Leaf Crown"]
+  };
+  let av = { name:"Mayor", skin:1, hair:0, shirt:0, style:0, acc:0 };
+  try{ const sv = JSON.parse(localStorage.getItem("ecologic-avatar")); if(sv) av = Object.assign(av, sv); }catch(e){}
+
+  function avatarSVG(size){
+    const r = [
+      "..kkkkk..", ".khhhhhk.", ".khhhhhk.", ".ksssssk.", ".ksesesk.", ".ksmmmsk.", "..kkkkk..",
+      ".kccccck.", "kccccccck", "kskcccksk", "kskcccksk", ".kkcccckk", ".kppkppk.", ".kbbkbbk.", ".kkk.kkk."
+    ];
+    r[8] = "kccccccck"; r[11] = ".kcccccck";
+    if(av.style===1){ r[3]="khssssshk"; r[4]="khsesesh"+"k"; r[5]="khsmmmshk"; }
+    if(av.style===2){ r[0]=".k.k.k.k."; }
+    if(av.style===3){ r[1]=".kaaaaak."; r[2]="kaaaaaaak"; }
+    if(av.acc===1){
+      const put = (row, idxs, ch)=> row.split("").map((c,i)=> idxs.indexOf(i) >= 0 ? ch : c).join("");
+      r[3] = put(r[3], [2,3,4,5,6], "g");   // top rim + bridge
+      r[4] = put(r[4], [2,6], "g");         // frame sides, eyes stay visible
+      r[4] = put(r[4], [4], "s");
+    }
+    if(av.acc===2){ r[0] = ".l.lll.l."; }
+    SHAPES.avatar = { rows:r, palette:{ k:"#2b1d14", s:AV.skin[av.skin], h:AV.hair[av.hair], c:AV.shirt[av.shirt],
+      a:AV.shirt[av.shirt], e:"#2b1d14", m:"#8a3a2a", g:"#e2762f", l:"#4a9d5f", p:"#3a4a6a", b:"#5a3e2b" } };
+    return pixelSVG("avatar", { size:size });
+  }
+
+  function saveAvatar(){ try{ localStorage.setItem("ecologic-avatar", JSON.stringify(av)); }catch(e){} }
+
+  function updateMayor(){
+    document.getElementById("mayor").innerHTML = avatarSVG(46);
+    document.getElementById("mayor-name").textContent = (av.name || "Mayor") + " · ";
+  }
+
+  function buildAvatarScreen(){
+    const nameEl = document.getElementById("avatar-name");
+    nameEl.value = av.name;
+    nameEl.oninput = ()=>{ av.name = nameEl.value.trim() || "Mayor"; };
+    const defs = [
+      ["Skin","skin",AV.skin],["Hair","hair",AV.hair],["Style","style",AV.styles],
+      ["Shirt","shirt",AV.shirt],["Extra","acc",AV.accs]
+    ];
+    const wrap = document.getElementById("avatar-opts");
+    wrap.innerHTML = "";
+    defs.forEach(d=>{
+      const row = document.createElement("div");
+      row.className = "av-row";
+      row.innerHTML = '<span class="av-label">'+d[0]+'</span>';
+      d[2].forEach((v,i)=>{
+        const b = document.createElement("button");
+        const isColor = v.charAt(0) === "#";
+        b.className = "av-opt" + (isColor ? " sw" : "") + (av[d[1]]===i ? " sel" : "");
+        if(isColor) b.style.background = v; else b.textContent = v;
+        b.setAttribute("aria-label", d[0]+" "+(i+1));
+        b.onclick = ()=>{ av[d[1]] = i; refreshAvatar(); };
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    });
+    refreshAvatar();
+  }
+  function refreshAvatar(){
+    document.getElementById("avatar-preview").innerHTML = avatarSVG(120);
+    const defs = ["skin","hair","style","shirt","acc"];
+    document.querySelectorAll("#avatar-opts .av-row").forEach((row,ri)=>{
+      row.querySelectorAll(".av-opt").forEach((b,i)=> b.classList.toggle("sel", av[defs[ri]]===i));
+    });
+  }
+  document.getElementById("btn-av-random").addEventListener("click", ()=>{
+    const rnd = n => Math.floor(Math.random()*n);
+    av.skin=rnd(6); av.hair=rnd(6); av.shirt=rnd(6); av.style=rnd(4); av.acc=rnd(3);
+    refreshAvatar();
+  });
+  document.getElementById("btn-av-go").addEventListener("click", ()=>{
+    saveAvatar();
+    if(pendingFlow === "campaign"){
+      buildTownScreen();
+      showScreen("screen-town");
+    } else {
+      buildBiomeGrid();
+      showScreen("screen-biome");
+    }
+  });
+
+  /* ============================================================
+     TOWN FOUNDING (campaign mode setup)
+  ============================================================ */
+  const TOWN_FLAG_COLORS = ["#4a9d5f","#4a86c9","#c0503f","#d9a441","#8a5ac9","#2b2b2b"];
+  let town = { name:"Riverbend", flagColor:TOWN_FLAG_COLORS[0] };
+
+  function buildTownScreen(){
+    const nameEl = document.getElementById("town-name");
+    nameEl.value = town.name;
+    nameEl.oninput = ()=>{ town.name = nameEl.value.trim() || "Riverbend"; };
+
+    const wrap = document.getElementById("town-flag-opts");
+    wrap.innerHTML = "";
+    TOWN_FLAG_COLORS.forEach((color, i)=>{
+      const b = document.createElement("button");
+      b.className = "av-opt sw" + (town.flagColor === color ? " sel" : "");
+      b.style.background = color;
+      b.setAttribute("aria-label", "Flag color " + (i+1));
+      b.onclick = ()=>{
+        town.flagColor = color;
+        refreshTownPreview();
+        wrap.querySelectorAll(".av-opt").forEach(el=> el.classList.remove("sel"));
+        b.classList.add("sel");
+      };
+      wrap.appendChild(b);
+    });
+    refreshTownPreview();
+  }
+
+  function refreshTownPreview(){
+    document.getElementById("town-flag-preview").innerHTML =
+      pixelSVG("flagbanner", { size:80, paletteOverride:{ f:town.flagColor } });
+  }
+
+  document.getElementById("btn-town-go").addEventListener("click", ()=>{
+    startCampaign();
+  });
+
+  /* ============================================================
+     CAMPAIGN MODE — game loop
+     Reuses the same #screen-game DOM as Quick Play (HUD, scene,
+     dialogue panel) but is driven entirely by its own `campaign`
+     state object instead of `state`, so Quick Play is untouched.
+  ============================================================ */
+  const ROUNDS_PER_LEVEL = 4;
+
+  function difficultyMultiplier(level){
+    // Since stats persist across the whole campaign (never reset between
+    // levels), early levels start noticeably gentler than Quick Play, then
+    // climb past full strength and keep ramping for real late-game challenge.
+    // Tuned via simulation so a genuinely balanced strategy usually unlocks
+    // every biome (needs to reach level 5) before things get brutal.
+    return Math.min(0.5 + level * 0.06, 2.2);
+  }
+
+  function fillTownName(text){
+    if(!text) return text;
+    const name = (activeMode === "campaign" && campaign) ? campaign.townName : "your town";
+    return text.split("{TOWN}").join(name);
+  }
+
+  function startCampaign(){
+    activeMode = "campaign";
+    campaign = {
+      townName: town.name,
+      flagColor: town.flagColor,
+      level: 1,
+      stats: { health:70, happiness:70, environment:70, gdp:70 },
+      unlockedZones: ["forest"],
+      buildings: [],
+      usedSpecialIds: [],
+      seenEventIds: [],
+      queue: [],
+      round: 0,
+      currentEvent: null,
+      recap: []
+    };
+    buildCampaignLevelQueue();
+    document.getElementById("round-total").textContent = ROUNDS_PER_LEVEL;
+    updateStatsUI();
+    updateCampaignHud();
+    showScreen("screen-game");
+    campaignNextRound();
+  }
+
+  function updateCampaignHud(){
+    document.getElementById("mayor").innerHTML = avatarSVG(46);
+    document.getElementById("mayor-name").textContent =
+      campaign.townName + " · Level " + campaign.level + " · ";
+  }
+
+  function buildCampaignLevelQueue(){
+    // Guarantee any not-yet-seen building-tied special event shows up as
+    // soon as possible after it's unlocked, so the payoff feels immediate.
+    const forced = [];
+    const nextSpecialKey = campaign.buildings.find(key=>{
+      const se = SPECIAL_EVENTS[key];
+      return se && !campaign.usedSpecialIds.includes(se.id);
+    });
+    if(nextSpecialKey){
+      const se = SPECIAL_EVENTS[nextSpecialKey];
+      campaign.usedSpecialIds.push(se.id);
+      forced.push(Object.assign({ _zone: se.zone }, se));
+    }
+
+    let pool = [];
+    campaign.unlockedZones.forEach(z=>{
+      BIOMES[z].events.forEach(ev=>{
+        if(!forced.some(f=>f.id===ev.id)) pool.push(Object.assign({ _zone:z }, ev));
+      });
+    });
+
+    const need = Math.max(0, ROUNDS_PER_LEVEL - forced.length);
+
+    // Prefer scenarios the player hasn't seen yet, across the whole campaign
+    // (not just this level), so the same handful of events don't keep
+    // repeating level after level. Once the unlocked pool is truly used up,
+    // it resets so the game never runs dry — but a fresh unlock or a bigger
+    // pool means fresh scenarios for a good long while first.
+    let unseen = shuffle(pool.filter(ev=> !campaign.seenEventIds.includes(ev.id)));
+    if(unseen.length < need){
+      campaign.seenEventIds = [];
+      unseen = shuffle(pool.slice());
+    }
+
+    let picks = unseen.slice(0, need);
+    while(picks.length < need && pool.length){
+      picks = picks.concat(shuffle(pool.slice())).slice(0, need);
+    }
+
+    picks.forEach(ev=>{
+      if(!campaign.seenEventIds.includes(ev.id)) campaign.seenEventIds.push(ev.id);
+    });
+    forced.forEach(ev=>{
+      if(!campaign.seenEventIds.includes(ev.id)) campaign.seenEventIds.push(ev.id);
+    });
+
+    campaign.queue = shuffle(forced.concat(picks));
+    campaign.round = 0;
+  }
+
+  function campaignNextRound(){
+    if(campaign.round >= campaign.queue.length){
+      campaignLevelComplete();
+      return;
+    }
+    const ev = campaign.queue[campaign.round];
+    campaign.currentEvent = ev;
+    applyBiomeVisuals(ev._zone || campaign.unlockedZones[0]);
+    document.getElementById("round-num").textContent = campaign.round + 1;
+    document.getElementById("event-badge").innerHTML = pixelSVG(ev.sprite, { size:64, paletteOverride: ev.spritePalette || {} });
+    document.getElementById("event-title").textContent = fillTownName(ev.title);
+    document.getElementById("event-desc").textContent = fillTownName(ev.desc);
+
+    const list = document.getElementById("choice-list");
+    list.innerHTML = "";
+    ev.choices.forEach((choice, idx)=>{
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = choice.label;
+      btn.addEventListener("click", ()=> campaignPickChoice(idx));
+      list.appendChild(btn);
+    });
+
+    document.getElementById("choice-view").style.display = "";
+    document.getElementById("outcome-panel").classList.remove("active");
+  }
+
+  function campaignPickChoice(idx){
+    const ev = campaign.currentEvent;
+    const choice = ev.choices[idx];
+    const mul = difficultyMultiplier(campaign.level);
+
+    const deltas = {};
+    STAT_KEYS.forEach(k=>{
+      const raw = choice.effects[k] || 0;
+      const scaled = Math.round(raw * mul);
+      deltas[k] = scaled;
+      campaign.stats[k] = clamp(campaign.stats[k] + scaled);
+    });
+
+    campaign.recap.push({
+      level: campaign.level,
+      eventTitle: fillTownName(ev.title),
+      sprite: ev.sprite,
+      spritePalette: ev.spritePalette || {},
+      choiceLabel: choice.label,
+      fact: choice.fact
+    });
+
+    updateStatsUI();
+    campaignShowOutcome(choice, deltas);
+  }
+
+  function campaignShowOutcome(choice, deltas){
+    document.getElementById("choice-view").style.display = "none";
+    const panel = document.getElementById("outcome-panel");
+    panel.classList.add("active");
+    document.getElementById("outcome-title").textContent = "You chose: " + choice.label;
+
+    const chipWrap = document.getElementById("outcome-deltas");
+    chipWrap.innerHTML = "";
+    STAT_KEYS.forEach(k=> chipWrap.appendChild(buildDeltaChip(k, deltas[k])));
+
+    renderFactText(document.getElementById("outcome-fact-text"), choice.fact);
+
+    const btn = document.getElementById("btn-continue");
+    btn.onclick = ()=>{
+      campaign.round++;
+      if(campaignCheckCollapse()) return;
+      campaignNextRound();
+    };
+  }
+
+  function campaignCheckCollapse(){
+    const s = campaign.stats;
+    const name = campaign.townName;
+    let reason = null;
+    if(s.health <= 0) reason = `Your townsfolk's health has collapsed. Families have fled ${name} in search of safer ground.`;
+    else if(s.environment <= 0) reason = `The environment around ${name} has been pushed past its limit and can no longer sustain life.`;
+    else if(s.happiness <= 0) reason = `Morale has completely collapsed. ${name} has emptied out overnight.`;
+    else if(s.gdp <= 0) reason = `${name}'s economy has collapsed. Without income, the town can no longer function.`;
+
+    if(reason){
+      campaignEndGame(reason);
+      return true;
+    }
+    return false;
+  }
+
+  function renderWorldStrip(container){
+    if(!container) return;
+    let html = '<div class="world-zones">';
+    campaign.unlockedZones.forEach(z=>{
+      const b = BIOMES[z];
+      html += '<div class="world-tile">' + pixelSVG(b.iconSprite,{size:22}) + '<span>' + b.name + '</span></div>';
+    });
+    html += '</div>';
+    if(campaign.buildings.length){
+      html += '<div class="world-buildings">';
+      campaign.buildings.forEach(key=>{
+        const b = BUILDINGS.find(bb=>bb.key===key);
+        if(b) html += '<div class="world-chip">' + pixelSVG(b.icon,{size:16}) + '<span>' + b.name + '</span></div>';
+      });
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function campaignLevelComplete(){
+    showScreen("screen-levelup");
+    document.getElementById("levelup-title").textContent = "Level " + campaign.level + " Complete!";
+    document.getElementById("levelup-sub").textContent =
+      campaign.level === 1
+        ? `${campaign.townName} made it through its first stretch of trouble.`
+        : `${campaign.townName} keeps growing — the next level won't go easier on you.`;
+
+    renderWorldStrip(document.getElementById("world-strip"));
+
+    const zoneSection = document.getElementById("levelup-zone-section");
+    const zoneWrap = document.getElementById("levelup-zone-opts");
+    const buildingSection = document.getElementById("levelup-building-section");
+    const buildWrap = document.getElementById("levelup-building-opts");
+
+    const lockedZones = Object.keys(BIOMES).filter(z=> !campaign.unlockedZones.includes(z));
+    let chosenZone = lockedZones[0] || null;
+    let chosenBuilding = null;
+
+    function renderBuildingOptions(){
+      buildWrap.innerHTML = "";
+      const available = BUILDINGS.filter(b=>
+        !campaign.buildings.includes(b.key) &&
+        (!b.zone || campaign.unlockedZones.includes(b.zone) || b.zone === chosenZone)
+      );
+      if(!available.length){
+        buildingSection.style.display = "none";
+        chosenBuilding = null;
+        return;
+      }
+      buildingSection.style.display = "";
+
+      // Find the village's weakest stat, and see if any available building
+      // is built to help exactly that stat. If so, that building always gets
+      // shown as a recommended pick (it genuinely helps where help is needed),
+      // alongside one other random option for variety.
+      let weakest = STAT_KEYS[0];
+      STAT_KEYS.forEach(k=>{ if(campaign.stats[k] < campaign.stats[weakest]) weakest = k; });
+      const recommended = available.find(b=> b.targetStat === weakest);
+
+      let offered;
+      if(recommended){
+        const rest = shuffle(available.filter(b=> b.key !== recommended.key));
+        offered = [recommended].concat(rest.slice(0,1));
+      } else {
+        offered = shuffle(available.slice()).slice(0,2);
+      }
+
+      offered.forEach((b, i)=>{
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "levelup-card" + (i===0 ? " sel" : "");
+        const isRec = recommended && b.key === recommended.key;
+        const statLabel = b.targetStat === "gdp" ? "GDP" : b.targetStat[0].toUpperCase()+b.targetStat.slice(1);
+        card.innerHTML = pixelSVG(b.icon, {size:30}) + "<b>" + b.name + "</b><span>" + b.blurb + "</span>" +
+          '<span class="levelup-boost' + (isRec ? " levelup-boost-rec" : "") + '">' +
+          (isRec ? "★ Needed — " : "") + "+10 " + statLabel + "</span>";
+        card.addEventListener("click", ()=>{
+          chosenBuilding = b.key;
+          buildWrap.querySelectorAll(".levelup-card").forEach(el=>el.classList.remove("sel"));
+          card.classList.add("sel");
+        });
+        buildWrap.appendChild(card);
+      });
+      chosenBuilding = offered[0].key;
+    }
+
+    zoneWrap.innerHTML = "";
+    if(lockedZones.length){
+      zoneSection.style.display = "";
+      lockedZones.forEach((z, i)=>{
+        const b = BIOMES[z];
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "levelup-card" + (i===0 ? " sel" : "");
+        card.innerHTML = pixelSVG(b.iconSprite, {size:34}) + "<b>" + b.name + "</b><span>" + (ZONE_SHORT[z] || b.tagline) + "</span>";
+        card.addEventListener("click", ()=>{
+          chosenZone = z;
+          zoneWrap.querySelectorAll(".levelup-card").forEach(el=>el.classList.remove("sel"));
+          card.classList.add("sel");
+          renderBuildingOptions();
+        });
+        zoneWrap.appendChild(card);
+      });
+    } else {
+      zoneSection.style.display = "none";
+    }
+
+    renderBuildingOptions();
+
+    document.getElementById("btn-levelup-continue").onclick = ()=>{
+      if(chosenZone) campaign.unlockedZones.push(chosenZone);
+      if(chosenBuilding){
+        campaign.buildings.push(chosenBuilding);
+        const built = BUILDINGS.find(b=> b.key === chosenBuilding);
+        if(built && built.targetStat){
+          campaign.stats[built.targetStat] = clamp(campaign.stats[built.targetStat] + 10);
+        }
+      }
+      // A small "town is finding its footing" recovery for any stat that's
+      // struggling, representing the resilience a growing town builds up —
+      // not enough to undo bad choices, just enough to keep a fighting chance.
+      STAT_KEYS.forEach(k=>{
+        if(campaign.stats[k] < 55) campaign.stats[k] = clamp(campaign.stats[k] + 6);
+      });
+      campaign.level++;
+      buildCampaignLevelQueue();
+      document.getElementById("round-total").textContent = ROUNDS_PER_LEVEL;
+      updateStatsUI();
+      updateCampaignHud();
+      showScreen("screen-game");
+      campaignNextRound();
+    };
+  }
+
+  function campaignEndGame(reason){
+    showScreen("screen-campaign-end");
+
+    const best = Number(localStorage.getItem(CAMPAIGN_BEST_KEY) || 0) || 0;
+    const isNewBest = campaign.level > best;
+    if(isNewBest){
+      try{ localStorage.setItem(CAMPAIGN_BEST_KEY, String(campaign.level)); }catch(e){}
+    }
+
+    document.getElementById("campaign-end-icon").innerHTML = avatarSVG(48) + " " + pixelSVG("explosion", {size:56});
+    document.getElementById("campaign-end-title").textContent = campaign.townName + " Has Fallen";
+    document.getElementById("campaign-end-sub").textContent = reason;
+    document.getElementById("campaign-end-level").textContent =
+      "Reached Level " + campaign.level + (isNewBest ? " — a new best!" : ` (your best: Level ${Math.max(best, campaign.level)})`);
+
+    const endStats = document.getElementById("campaign-end-stats");
+    endStats.innerHTML = "";
+    STAT_KEYS.forEach(k=>{
+      const wrap = document.createElement("div");
+      wrap.className = "stat " + k;
+      wrap.style.minWidth = "140px";
+      wrap.innerHTML = `
+        <div class="stat-label"><span class="stat-name">${pixelSVG(STAT_ICONS[k],{size:15})} ${k[0].toUpperCase()+k.slice(1)}</span><span>${campaign.stats[k]}</span></div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${campaign.stats[k]}%"></div></div>
+      `;
+      endStats.appendChild(wrap);
+    });
+
+    renderWorldStrip(document.getElementById("campaign-end-world"));
+
+    const recapList = document.getElementById("campaign-end-recap");
+    recapList.innerHTML = "";
+    campaign.recap.slice(-10).forEach(r=>{
+      const li = document.createElement("li");
+      const icon = pixelSVG(r.sprite, { size:20, paletteOverride:r.spritePalette || {} });
+      li.innerHTML = `<span class="recap-icon">${icon}</span><b>Level ${r.level} — ${r.eventTitle}</b> — chose "${r.choiceLabel}". ${r.fact}`;
+      recapList.appendChild(li);
+    });
+  }
+
+  function restartCampaign(){
+    showConfirm("Start a brand new town from scratch? This run's progress will be lost.", ()=>{
+      resumeGame();
+      startCampaign();
+    });
+  }
+
+  function campaignReturnToMenu(){
+    showConfirm("Return to the main menu? Your current run will be lost.", ()=>{
+      resumeGame();
+      activeMode = "quick";
+      campaign = null;
+      showScreen("screen-title");
+    });
+  }
+
+  document.getElementById("btn-campaign-again").addEventListener("click", ()=>{
+    startCampaign();
+  });
+  document.getElementById("btn-campaign-end-menu").addEventListener("click", goToTitle);
+
+  /* ============================================================
+     STATIC ICON INIT (elements present in the raw HTML that never
+     get rebuilt — HUD labels, menu buttons, title screen row)
+  ============================================================ */
+  function initStaticIcons(){
+    STAT_KEYS.forEach(k=>{
+      const el = document.getElementById("icon-"+k);
+      if(el) el.innerHTML = pixelSVG(STAT_ICONS[k], {size:15});
+    });
+    const menuIcon = document.getElementById("icon-menu-house");
+    if(menuIcon) menuIcon.innerHTML = pixelSVG("housemini", {size:13});
+    const pauseMenuIcon = document.getElementById("icon-pausemenu-house");
+    if(pauseMenuIcon) pauseMenuIcon.innerHTML = pixelSVG("housemini", {size:13});
+    const titleRow = document.getElementById("title-icon-row");
+    if(titleRow){
+      titleRow.innerHTML = '<span class="title-earth-logo">' + pixelSVG("earth", {size:168}) + '</span>';
+    }
+  }
+  initStaticIcons();
+
+})();
+</script>
+</body>
+</html>
