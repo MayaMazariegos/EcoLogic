@@ -6,7 +6,7 @@
 <title>EcoLogic — Mayor of the Wild</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root{
     --ui-dark:#2b1d14;
@@ -25,12 +25,12 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;}
   body{
-    font-family:'VT323', monospace;
-    font-size:27px;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+    font-size:19px;
     background:#1a120c;
     color:var(--ui-ink);
     overflow:hidden;
-    -webkit-font-smoothing:none;
+    -webkit-font-smoothing:auto;
   }
   .pixel{ font-family:'Press Start 2P', monospace; letter-spacing:0.5px; }
 
@@ -55,8 +55,8 @@
     padding:20px 24px;
   }
   .btn{
-    font-family:'Press Start 2P', monospace;
-    font-size:15px;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+    font-size:19px;font-weight:700;
     line-height:1.6;
     color:var(--ui-parchment);
     background:var(--ui-mid);
@@ -69,7 +69,8 @@
   }
   .btn:hover{ transform:translate(-2px,-2px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 6px 6px 0 rgba(0,0,0,.35); background:var(--accent); }
   .btn:active{ transform:translate(1px,1px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 2px 2px 0 rgba(0,0,0,.35); }
-  .btn.primary{ background:var(--accent); }
+  .btn.primary{ font-size:13px; padding:14px 22px; }
+  .btn.on, .btn[aria-pressed="true"]{ background:var(--accent); }
   .btn:disabled{ opacity:.5; cursor:default; transform:none; }
   .btn i, .icon-btn i{ margin-right:4px; }
 
@@ -84,7 +85,7 @@
     margin:0;
   }
   .title-sub{
-    font-size:27px; color:#bfe3b0; margin-top:6px; text-align:center;
+    font-size:19px; color:#bfe3b0; margin-top:6px; text-align:center;
     max-width:560px; line-height:1.4;
   }
   .title-icon-row{ display:flex; gap:18px; margin:14px 0 6px; align-items:flex-end; justify-content:center; }
@@ -97,8 +98,8 @@
   }
   #howto-modal.active{ display:flex; }
   #howto-modal .panel{ max-width:560px; max-height:80vh; overflow:auto; }
-  #howto-modal h2{ font-family:'Press Start 2P'; font-size:20px; margin-top:0;}
-  #howto-modal p{ line-height:1.5; font-size:26px;}
+  #howto-modal h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:25px;font-weight:700; margin-top:0;}
+  #howto-modal p{ line-height:1.5; font-size:19px;}
   #howto-modal ul{ line-height:1.5; padding-left:22px;}
 
   #confirm-modal{
@@ -115,14 +116,14 @@
   }
   #info-modal.active{ display:flex; }
   #info-modal .panel{ max-width:480px; max-height:80vh; overflow:auto; text-align:center; }
-  #info-modal h2{ font-family:'Press Start 2P'; font-size:17px; margin:0 0 16px; line-height:1.5; }
-  #info-modal p{ font-size:30px; line-height:1.3; text-align:left; margin:0 0 18px; }
+  #info-modal h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:21px;font-weight:700; margin:0 0 16px; line-height:1.5; }
+  #info-modal p{ font-size:22px; line-height:1.3; text-align:left; margin:0 0 18px; }
 
   .event-title-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; }
   .info-btn{
     flex-shrink:0;
     width:26px; height:26px; border-radius:50%;
-    font-family:'Press Start 2P', monospace; font-size:16px;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:20px;font-weight:700;
     color:var(--ui-parchment); background:var(--ui-mid);
     border:3px solid var(--ui-dark);
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 2px 2px 0 rgba(0,0,0,.35);
@@ -135,7 +136,7 @@
 
   /* ================= BIOME SELECT ================= */
   #screen-biome{ background:#20281c; }
-  .biome-heading{ font-family:'Press Start 2P'; font-size:22px; color:#f4e9cf; margin-bottom:24px; text-align:center;}
+  .biome-heading{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:28px;font-weight:700; color:#f4e9cf; margin-bottom:24px; text-align:center;}
   .biome-grid{ display:flex; gap:20px; flex-wrap:wrap; justify-content:center; max-width:920px; padding:0 20px;}
   .biome-card{
     width:250px; cursor:pointer; border:4px solid var(--ui-dark);
@@ -143,17 +144,19 @@
     transition:transform .12s ease;
     background:var(--ui-parchment);
   }
-  .biome-card:hover{ transform:translateY(-6px); }
+  .biome-card:hover{ transform:translateY(-6px); border-color:var(--accent); }
   .biome-preview{ height:110px; position:relative; overflow:hidden; border-bottom:4px solid var(--ui-dark);}
   .biome-card-body{ padding:12px 14px; }
-  .biome-card-body h3{ font-family:'Press Start 2P'; font-size:16px; margin:0 0 8px; display:flex; align-items:center; gap:6px; }
-  .biome-card-body p{ margin:0; font-size:23px; line-height:1.3; color:#4a3626;}
+  .biome-card-body h3{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:20px;font-weight:700; margin:0 0 8px; display:flex; align-items:center; gap:6px; }
+  .biome-card-body p{ margin:0; font-size:17px; line-height:1.3; color:#4a3626;}
 
   /* mini scene previews built from gradients */
   .prev-forest{ background:linear-gradient(#bfe4dd 0%, #bfe4dd 55%, #4f7d43 55%, #2f5528 100%);}
   .prev-coastal{ background:linear-gradient(#bcdff0 0%, #bcdff0 45%, #3f8fae 45%, #1f5f78 100%);}
   .prev-desert{ background:linear-gradient(#f6d99b 0%, #f6d99b 55%, #d9a441 55%, #b9762a 100%);}
   .prev-rainforest{ background:linear-gradient(#bfe8d4 0%, #bfe8d4 50%, #2f6b3a 50%, #1a3d22 100%);}
+  .prev-industrial{ background:linear-gradient(#c9ced6 0%, #c9ced6 52%, #9a9ea6 52%, #6f737b 100%);}
+  .prev-energy{ background:linear-gradient(#bfe4f2 0%, #bfe4f2 52%, #7fbf5a 52%, #4f8f3a 100%);}
   .prev-swamp{ background:linear-gradient(#c9d9c0 0%, #c9d9c0 50%, #5a6b3f 50%, #3a4a28 100%);}
   .biome-preview-row{ position:absolute; bottom:4px; left:0; right:0; display:flex; justify-content:center; align-items:flex-end; gap:8px; }
 
@@ -168,8 +171,8 @@
     margin-bottom:-2px;
   }
   .icon-btn{
-    font-family:'Press Start 2P', monospace;
-    font-size:16px;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+    font-size:20px;font-weight:700;
     color:var(--ui-parchment);
     background:var(--ui-mid);
     border:3px solid var(--ui-dark);
@@ -191,7 +194,7 @@
   }
   #pause-overlay.active{ display:flex; }
   #pause-overlay .panel{ text-align:center; min-width:260px; }
-  #pause-overlay h2{ font-family:'Press Start 2P'; font-size:22px; margin:0 0 18px; color:var(--ui-dark); }
+  #pause-overlay h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:28px;font-weight:700; margin:0 0 18px; color:var(--ui-dark); }
   #pause-overlay .title-buttons{ flex-direction:column; align-items:stretch; }
   #pause-overlay .btn{ text-align:center; justify-content:center; }
 
@@ -200,13 +203,13 @@
   .panel#dialogue-panel{ flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
   #choice-view{ display:flex; flex-direction:column; min-height:0; flex:1; gap:14px; }
   .event-title-row{ padding-bottom:12px; border-bottom:3px dashed rgba(60,40,20,.25); }
-  #event-title{ font-family:'Press Start 2P'; font-size:21px; line-height:1.4; margin:0; color:var(--ui-dark);}
-  #event-desc{ font-size:30px; line-height:1.25; margin:0; flex-shrink:0; max-width:780px; }
+  #event-title{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:26px;font-weight:700; line-height:1.4; margin:0; color:var(--ui-dark);}
+  #event-desc{ font-size:22px; line-height:1.25; margin:0; flex-shrink:0; max-width:780px; }
   #choice-list{ display:flex; flex-direction:column; gap:12px; overflow-y:auto; padding:2px 6px 6px 2px; counter-reset:opt; }
   #choice-list .btn{
     counter-increment:opt;
     display:flex; align-items:center; gap:14px; text-align:left;
-    font-family:'VT323', monospace; font-size:29px; line-height:1.15; letter-spacing:0;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:21px; line-height:1.15; letter-spacing:0;
     padding:12px 16px; background:var(--ui-parchment); color:var(--ui-dark);
     border:4px solid var(--ui-dark);
     box-shadow: inset 0 0 0 3px var(--ui-light), 4px 4px 0 rgba(0,0,0,.3);
@@ -215,7 +218,7 @@
   #choice-list .btn::before{
     content:counter(opt, upper-alpha);
     flex-shrink:0; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center;
-    font-family:'Press Start 2P'; font-size:16px; color:#fff; background:var(--ui-mid);
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:20px;font-weight:700; color:#fff; background:var(--ui-mid);
     border:3px solid var(--ui-dark);
   }
   #choice-list .btn:hover{ background:#fff3da; transform:translate(-2px,-2px); }
@@ -232,7 +235,7 @@
     padding:16px 18px;
     flex-shrink:0;
   }
-  .outcome-choice-card #outcome-title{ font-family:'VT323', monospace; font-weight:normal; font-size:27px; margin:0 0 8px; color:var(--ui-dark); line-height:1.1; }
+  .outcome-choice-card #outcome-title{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-weight:normal; font-size:19px; margin:0 0 8px; color:var(--ui-dark); line-height:1.1; }
   #outcome-deltas{ display:flex; gap:10px; flex-wrap:wrap; }
   .delta-chip{
     font-family:'Press Start 2P', monospace;
@@ -241,8 +244,8 @@
     border:2px solid var(--ui-dark);
     box-shadow: 2px 2px 0 rgba(0,0,0,.25);
   }
-  .delta-chip .delta-val{ font-size:20px; }
-  .delta-chip .delta-label{ font-size:10px; letter-spacing:.5px; opacity:.8; text-transform:uppercase; }
+  .delta-chip .delta-val{ font-size:14px; }
+  .delta-chip .delta-label{ font-size:13px; letter-spacing:.5px; opacity:.8; text-transform:uppercase; }
   .delta-chip.pos{ background:#cfe9c8; color:#245c2e; }
   .delta-chip.neg{ background:#f0c9c2; color:#7a2a1f; }
   .delta-chip.zero{ background:#e6ddc4; color:#4a3626; }
@@ -250,69 +253,104 @@
   .outcome-fact-card{ overflow:visible; flex:0 0 auto; min-height:140px; scrollbar-color:var(--ui-mid) transparent; scrollbar-width:thin; }
   .outcome-fact-card .fact-label{ margin-bottom:8px !important; }
   .outcome-fact-card .fact-label{
-    font-family:'Press Start 2P'; font-size:12px; color:#fff; background:var(--accent);
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; color:#fff; background:var(--accent);
     display:inline-block; padding:5px 10px; margin-bottom:12px;
     box-shadow:2px 2px 0 rgba(0,0,0,.3);
   }
-  #outcome-fact-text{ font-size:24px; line-height:1.25; margin:0; }
-  #outcome-fact-text .fact-head{ display:block; font-size:28px; line-height:1.15; color:var(--ui-dark); margin-bottom:6px; }
+  #outcome-fact-text{ font-size:17px; line-height:1.25; margin:0; }
+  #outcome-fact-text .fact-head{ display:block; font-size:20px; line-height:1.15; color:var(--ui-dark); margin-bottom:6px; }
   #outcome-fact-text .fact-para{ display:block; margin-top:6px; color:#4a3626; }
 
   #outcome-panel .outcome-choice-card{ margin-top:auto; }
-  #outcome-panel #btn-continue{ margin-top:4px; margin-bottom:auto; min-height:52px; position:sticky; bottom:0; z-index:2; box-shadow:0 -10px 0 var(--ui-parchment), 4px 4px 0 rgba(0,0,0,.3); flex-shrink:0; padding:16px; font-size:18px; }
+  #outcome-panel #btn-continue{ margin-top:4px; margin-bottom:auto; min-height:52px; position:sticky; bottom:0; z-index:2; box-shadow:0 -10px 0 var(--ui-parchment), 4px 4px 0 rgba(0,0,0,.3); flex-shrink:0; padding:16px; font-size:13px; }
 
   /* ================= END SCREEN ================= */
   #screen-end{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
   #end-icon{ display:flex; justify-content:center; margin-bottom:6px; }
   #end-title{ font-family:'Press Start 2P'; font-size:clamp(16px,3vw,26px); color:#eadfb4; text-align:center; margin-bottom:4px; text-shadow:3px 3px 0 #000;}
-  #end-sub{ font-size:27px; color:#bfe3b0; text-align:center; margin-bottom:18px; max-width:600px; }
+  #end-sub{ font-size:19px; color:#bfe3b0; text-align:center; margin-bottom:18px; max-width:600px; }
   .end-stats{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; width:min(700px,92vw); }
   #end-recap{ width:min(700px,92vw); max-height:220px; overflow-y:auto; margin-bottom:18px; }
   #end-recap .panel{ text-align:left; }
-  #end-recap h3{ font-family:'Press Start 2P'; font-size:15px; margin-top:0; }
-  #end-recap ul{ padding-left:20px; margin:0; line-height:1.4; font-size:23px; list-style:none; }
+  #end-recap h3{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:19px;font-weight:700; margin-top:0; }
+  #end-recap ul{ padding-left:20px; margin:0; line-height:1.4; font-size:17px; list-style:none; }
   #end-recap li{ margin-bottom:12px; }
   .recap-icon{ display:inline-block; vertical-align:middle; margin-right:4px; }
+
+
+  /* ================= SIMPLE MENUS ================= */
+  .menu-stack{ display:flex; flex-direction:column; gap:16px; width:min(580px,92vw); margin-top:22px; }
+  .menu-card{ display:flex; align-items:center; gap:20px; text-align:left; font:inherit; color:var(--ui-parchment); background:var(--ui-mid); border:4px solid var(--ui-dark);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.22), 6px 6px 0 rgba(0,0,0,.4); padding:18px 24px; cursor:pointer; transition:transform .1s ease, background .12s ease; }
+  .menu-card:hover, .menu-card:focus-visible{ background:var(--accent); transform:translate(-3px,-3px); outline:none; }
+  .menu-card b{ display:block; font:700 21px/1.4 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; }
+  .menu-card small{ display:block; font:19px/1.1 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin-top:7px; opacity:.95; }
+  .mc-ico{ font-size:30px; line-height:1; flex-shrink:0; width:56px; text-align:center; }
+  #screen-single h2{ font-family:'Press Start 2P',monospace; font-size:26px; color:#f4e9cf; text-shadow:3px 3px 0 #000; margin:0 0 4px; text-align:center; }
+  #screen-single .single-sub{ font-size:26px; color:#bfe3b0; margin:0; text-align:center; }
+  #title-class{ margin-top:18px; width:min(580px,92vw); }
+  .class-chip{ background:rgba(244,233,207,.12); border:3px solid #c9a876; color:#f4e9cf; padding:12px 16px; }
+  .class-chip .cc-name{ font:700 15px/1.6 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#ffd84a; margin-bottom:6px; }
+  .class-chip .cc-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .class-chip .btn{ font-size:13px; padding:9px 12px; }
+
+  /* ================= UNLOCK BANNER + BAR BOOST ================= */
+  #unlock-banner{ position:absolute; left:50%; top:78px; transform:translate(-50%,-30px); z-index:45; opacity:0; pointer-events:none;
+    background:#fff6d0; border:4px solid #b8901a; box-shadow:0 0 0 3px #ffd84a, 6px 6px 0 rgba(0,0,0,.35); padding:10px 18px; display:flex; align-items:center; gap:14px; max-width:min(560px,60vw); }
+  #unlock-banner.show{ animation:unlockIn 6s ease forwards; }
+  #unlock-banner .ub-tag{ font:700 14px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#fff; background:var(--accent); padding:5px 8px; flex-shrink:0; }
+  #unlock-banner .ub-name{ font:700 16px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); }
+  #unlock-banner .ub-boost{ font-size:19px; line-height:1.05; color:#245c2e; }
+  @keyframes unlockIn{ 0%{opacity:0;transform:translate(-50%,-30px);} 8%{opacity:1;transform:translate(-50%,0);} 88%{opacity:1;transform:translate(-50%,0);} 100%{opacity:0;transform:translate(-50%,-14px);} }
+  .stat.boosted{ animation:boostGlow 1.8s ease; }
+  .stat.boosted .stat-bar-track{ box-shadow:0 0 0 2px #ffd84a, 0 0 14px 3px rgba(255,216,74,.9); }
+  .stat.boosted::after{ content:"▲ BOOST"; position:absolute; right:0; top:-16px; font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#ffd84a; text-shadow:1px 1px 0 #000; animation:boostTag 1.8s ease forwards; }
+  .stat{ position:relative; }
+  @keyframes boostGlow{ 0%,100%{ transform:scale(1);} 25%{ transform:scale(1.06);} 60%{ transform:scale(1.03);} }
+  @keyframes boostTag{ 0%{opacity:0;transform:translateY(6px);} 20%{opacity:1;transform:translateY(0);} 85%{opacity:1;} 100%{opacity:0;} }
+  .col-item .boostline{ display:block; color:#245c2e; font-size:16px; margin-top:2px; }
+  .ins-boost{ display:block; margin-top:4px; color:#245c2e; }
 
   /* ================= CAMPAIGN: LEVEL UP ================= */
   #screen-levelup{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
   #levelup-panel{ width:min(680px,94vw); max-height:92vh; overflow:auto; text-align:center; }
-  #levelup-panel h2{ font-family:'Press Start 2P'; font-size:20px; margin:0 0 8px; }
-  #levelup-sub{ font-size:27px; margin:0 0 10px; }
-  #levelup-panel h3{ font-family:'Press Start 2P'; font-size:13px; margin:18px 0 8px; text-align:left; }
+  #levelup-panel h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:25px;font-weight:700; margin:0 0 8px; }
+  #levelup-sub{ font-size:19px; margin:0 0 10px; }
+  #levelup-panel h3{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:16px;font-weight:700; margin:18px 0 8px; text-align:left; }
   .levelup-opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
   .levelup-card{
-    font-family:'VT323', monospace; font-size:24px; text-align:center;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:17px; text-align:center;
     display:flex; flex-direction:column; align-items:center; gap:6px;
     padding:14px 8px;
     background:var(--ui-light); border:3px solid var(--ui-dark); cursor:pointer;
     box-shadow: 2px 2px 0 rgba(0,0,0,.3);
   }
-  .levelup-card b{ font-family:'Press Start 2P'; font-size:12px; margin-top:4px; }
+  .levelup-card b{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; margin-top:4px; }
   .levelup-card span{ line-height:1.25; }
-  .levelup-card.sel{ outline:3px solid var(--accent); outline-offset:1px; background:#fff3da; }
+  .levelup-card:hover{ background:#ffd9b0; outline:3px solid var(--accent); outline-offset:1px; }
+  .levelup-card.sel{ outline:3px solid var(--accent); outline-offset:1px; background:#ffd9b0; }
   .levelup-boost{
-    font-family:'VT323', monospace; font-size:17px; margin-top:2px;
+    font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:13px; margin-top:2px;
     padding:2px 8px; border-radius:10px; background:#dff0d8; color:#2f5d34;
     border:2px solid #2f5d34;
   }
   .levelup-boost-rec{ background:#ffe9b0; color:#7a4a00; border-color:#7a4a00; }
 
-  .world-strip-label{ font-family:'Press Start 2P'; font-size:12px; margin:14px 0 6px; text-align:left; color:var(--accent); }
+  .world-strip-label{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; margin:14px 0 6px; text-align:left; color:var(--accent); }
   #world-strip, #campaign-end-world{ display:flex; flex-direction:column; gap:8px; align-items:flex-start; margin-bottom:6px; }
   .world-zones, .world-buildings{ display:flex; gap:10px; flex-wrap:wrap; }
   .world-tile, .world-chip{
     display:flex; align-items:center; gap:6px;
     background:var(--ui-light); border:2px solid var(--ui-dark);
-    padding:4px 8px; font-size:18px; font-family:'VT323', monospace;
+    padding:4px 8px; font-size:13px; font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
   }
 
   /* ================= CAMPAIGN END ================= */
   #screen-campaign-end{ background: radial-gradient(circle at 50% 20%, #3a5a3f, #142016 75%); }
   #campaign-end-icon{ display:flex; justify-content:center; gap:8px; margin-bottom:6px; }
   #campaign-end-title{ font-family:'Press Start 2P'; font-size:clamp(16px,3vw,26px); color:#eadfb4; text-align:center; margin-bottom:4px; text-shadow:3px 3px 0 #000; }
-  #campaign-end-sub{ font-size:27px; color:#bfe3b0; text-align:center; margin-bottom:6px; max-width:600px; }
-  .campaign-end-level{ font-family:'Press Start 2P'; font-size:16px; color:#eadfb4; margin:-2px 0 16px; text-align:center; }
+  #campaign-end-sub{ font-size:19px; color:#bfe3b0; text-align:center; margin-bottom:6px; max-width:600px; }
+  .campaign-end-level{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:20px;font-weight:700; color:#eadfb4; margin:-2px 0 16px; text-align:center; }
   #campaign-end-world{ width:min(700px,92vw); margin-bottom:12px; align-items:center; }
   #campaign-end-world .world-zones, #campaign-end-world .world-buildings{ justify-content:center; }
 
@@ -323,7 +361,7 @@
   a.hidden-link{ display:none; }
 
   @media (max-width:640px){
-    body{ font-size:23px; }
+    body{ font-size:17px; }
     #scene{ height:150px; }
     .stat{ flex:1 1 46%; }
   }
@@ -331,21 +369,22 @@
   /* ---- Avatar ---- */
   #screen-avatar{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
   #avatar-panel{ width:min(560px,94vw); max-height:94vh; overflow:auto; text-align:center; }
-  #avatar-panel h2{ font-family:'Press Start 2P'; font-size:18px; margin:0 0 12px; }
+  #avatar-panel h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:22px;font-weight:700; margin:0 0 12px; }
   #avatar-preview{ display:inline-block; padding:10px 26px; background:linear-gradient(#bfe4dd 60%,#4f7d43 60%); border:4px solid var(--ui-dark); margin-bottom:10px; }
-  #avatar-name{ font-family:'VT323',monospace; font-size:29px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 10px; }
+  #avatar-name{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:21px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 10px; }
   .av-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; margin-bottom:8px; }
-  .av-label{ font-family:'Press Start 2P'; font-size:11px; width:78px; text-align:right; }
-  .av-opt{ font-family:'Press Start 2P'; font-size:11px; padding:6px 8px; border:3px solid var(--ui-dark); background:var(--ui-light); cursor:pointer; }
+  .av-label{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; width:78px; text-align:right; }
+  .av-opt{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; padding:6px 8px; border:3px solid var(--ui-dark); background:var(--ui-light); cursor:pointer; }
   .av-opt.sw{ width:26px; height:26px; padding:0; }
-  .av-opt.sel{ outline:3px solid var(--accent); outline-offset:1px; }
+  .av-opt:hover{ background:#f0b77f; }
+  .av-opt.sel{ outline:3px solid var(--accent); outline-offset:1px; background:#f0b77f; }
 
   #screen-town{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); }
   #town-panel{ width:min(480px,94vw); text-align:center; }
-  #town-panel h2{ font-family:'Press Start 2P'; font-size:18px; margin:0 0 10px; }
-  .town-sub{ font-size:23px; margin:0 0 14px; line-height:1.4; }
+  #town-panel h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:22px;font-weight:700; margin:0 0 10px; }
+  .town-sub{ font-size:17px; margin:0 0 14px; line-height:1.4; }
   #town-flag-preview{ display:inline-block; padding:8px 20px; background:linear-gradient(#bfe4dd 60%,#4f7d43 60%); border:4px solid var(--ui-dark); margin-bottom:12px; }
-  #town-name{ font-family:'VT323',monospace; font-size:29px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 12px; }
+  #town-name{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:21px; padding:4px 8px; width:230px; border:3px solid var(--ui-dark); background:#fffaf0; text-align:center; display:block; margin:0 auto 12px; }
 
   #mayor{
     position:absolute; bottom:8px; left:50%; z-index:2;
@@ -365,18 +404,18 @@
   }
   #topbar .icon-btn{ padding:6px 8px; font-size:13px; }
   #game-controls{ display:flex; gap:6px; flex:0 0 auto; }
-  #round-track{ font-family:'Press Start 2P'; font-size:12px; color:#f4e9cf; line-height:1.5; flex:1 1 150px; min-width:140px; }
+  #round-track{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; color:#f4e9cf; line-height:1.5; flex:1 1 150px; min-width:140px; }
   #round-track .insight{ color:#ffd84a; margin-left:8px; }
   #hud{ display:flex; gap:10px; flex:2 1 420px; background:none; border:0; padding:0; width:auto; flex-wrap:nowrap; }
   #hud .stat{ flex:1 1 0; min-width:80px; }
-  #hud .stat-label{ font-size:10px; margin-bottom:3px; }
+  #hud .stat-label{ font-size:13px; margin-bottom:3px; }
   #hud .stat-bar-track{ height:11px; }
 
   /* ================= DIALOGUE OVERLAY ================= */
   #dialogue{ position:absolute; left:0; right:0; bottom:0; z-index:25; padding:0 clamp(8px,2vw,26px) 10px; max-height:42vh; display:flex; flex-direction:column; justify-content:flex-end; transition:transform .35s ease; pointer-events:none; }
   #screen-game.active #dialogue > *{ pointer-events:auto; }
   #dialogue.peek{ transform:translateY(calc(100% - 46px)); }
-  #btn-peek{ position:absolute; right:calc(clamp(8px,2vw,26px) + 8px); top:-17px; z-index:3; font:12px 'Press Start 2P',monospace; background:var(--ui-mid); color:#fff; border:3px solid var(--ui-dark); padding:6px 10px; cursor:pointer; }
+  #btn-peek{ position:absolute; right:calc(clamp(8px,2vw,26px) + 8px); top:-17px; z-index:3; font:700 15px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; background:var(--ui-mid); color:#fff; border:3px solid var(--ui-dark); padding:6px 10px; cursor:pointer; }
   #dialogue-panel.panel{ width:100%; max-width:1280px; margin:0 auto; max-height:42vh; padding:14px 18px; display:flex; flex-direction:column; min-height:0; overflow:hidden; background:rgba(244,233,207,.97); }
   #choice-view{ flex-direction:column; gap:8px; min-height:0; }
   .dlg-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:18px; min-height:0; }
@@ -386,33 +425,33 @@
   #event-badge{ flex:0 0 auto; display:inline-flex; filter:drop-shadow(2px 2px 0 rgba(0,0,0,.3)); animation:bob 1.8s ease-in-out infinite; }
   #event-badge svg{ width:44px; height:auto; }
   @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
-  #event-title{ font-size:17px; flex:1; }
-  #event-desc{ font-size:26px; line-height:1.15; margin:0; max-width:none; }
+  #event-title{ font-size:13px; flex:1; }
+  #event-desc{ font-size:19px; line-height:1.15; margin:0; max-width:none; }
   #idea-box{ display:flex; flex-direction:column; gap:3px; }
-  #idea-box label{ font:11px/1.4 'Press Start 2P',monospace; color:var(--ui-dark); }
+  #idea-box label{ font:700 14px/1.4 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); }
   #idea-box small{ font:inherit; opacity:.65; }
-  #idea-input{ width:100%; resize:none; font:23px/1.05 'VT323',monospace; padding:6px 8px; border:3px solid var(--ui-dark); background:#fffdf4; color:var(--ui-dark); box-shadow:inset 2px 2px 0 rgba(0,0,0,.12); }
+  #idea-input{ width:100%; resize:none; font:17px/1.05 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; padding:6px 8px; border:3px solid var(--ui-dark); background:#fffdf4; color:var(--ui-dark); box-shadow:inset 2px 2px 0 rgba(0,0,0,.12); }
   #idea-input:focus{ outline:none; border-color:var(--accent); }
-  .dlg-hint{ font:11px 'Press Start 2P',monospace; color:var(--ui-dark); opacity:.75; }
+  .dlg-hint{ font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); opacity:.75; }
   #choice-list{ display:flex; flex-direction:column; gap:8px; overflow-y:auto; padding:2px 6px 4px 2px; min-height:0; }
-  #choice-list .btn{ font-size:26px; padding:8px 12px; gap:10px; }
-  #choice-list .btn::before{ width:30px; height:30px; font-size:15px; }
+  #choice-list .btn{ font-size:19px; padding:8px 12px; gap:10px; }
+  #choice-list .btn::before{ width:30px; height:30px; font-size:13px; }
 
   #predict-view{ display:none; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; }
   #predict-view.active{ display:flex; }
-  #predict-view h3{ font:17px 'Press Start 2P',monospace; margin:0; color:var(--ui-dark); }
-  .predict-sub{ font-size:27px; margin:0; line-height:1.1; }
+  #predict-view h3{ font:700 21px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:0; color:var(--ui-dark); }
+  .predict-sub{ font-size:19px; margin:0; line-height:1.1; }
   #predict-rows{ display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
   .pred-row{ display:flex; align-items:center; gap:8px; background:var(--ui-parchment); border:3px solid var(--ui-dark); padding:6px 8px; }
-  .pred-row .pn{ display:flex; align-items:center; gap:6px; font:11px 'Press Start 2P',monospace; flex:1; min-width:84px; }
+  .pred-row .pn{ display:flex; align-items:center; gap:6px; font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; flex:1; min-width:84px; }
   .pred-opts{ display:flex; gap:4px; }
-  .pred-opts button{ font:11px 'Press Start 2P',monospace; padding:7px 7px; border:3px solid var(--ui-dark); background:#e6ddc4; color:var(--ui-dark); cursor:pointer; }
+  .pred-opts button{ font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; padding:7px 7px; border:3px solid var(--ui-dark); background:#e6ddc4; color:var(--ui-dark); cursor:pointer; }
   .pred-opts button.sel[data-v="up"]{ background:#7fcf86; }
   .pred-opts button.sel[data-v="down"]{ background:#f08a7a; }
   .pred-opts button.sel[data-v="same"]{ background:#ffd96a; }
   .pred-opts button:hover{ filter:brightness(1.08); }
   .predict-actions{ display:flex; align-items:center; gap:14px; }
-  .linkbtn{ background:none; border:0; font:24px 'VT323',monospace; color:var(--ui-dark); text-decoration:underline; opacity:.7; cursor:pointer; }
+  .linkbtn{ background:none; border:0; font:17px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); text-decoration:underline; opacity:.7; cursor:pointer; }
 
   #outcome-panel{ display:none; min-height:0; overflow-y:auto; gap:10px; padding-right:2px; }
   #outcome-panel.active{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); align-items:start; }
@@ -420,12 +459,12 @@
   #outcome-panel .outcome-card{ padding:10px 12px; }
   #outcome-panel #btn-continue{ grid-column:1 / -1; position:sticky; bottom:0; }
   #outcome-deltas .delta-chip{ position:relative; min-width:70px; padding:5px 6px; }
-  .delta-chip .guess{ position:absolute; top:-9px; right:-6px; font:11px 'Press Start 2P',monospace; padding:3px 4px; border:2px solid var(--ui-dark); background:#fff; white-space:nowrap; }
+  .delta-chip .guess{ position:absolute; top:-9px; right:-6px; font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; padding:3px 4px; border:2px solid var(--ui-dark); background:#fff; white-space:nowrap; }
   .delta-chip .guess.ok{ background:#9fe6a0; color:#145a22; }
   .delta-chip .guess.no{ background:#f6b0a4; color:#7a2a1f; }
-  .idea-echo{ font-size:26px; line-height:1.1; }
-  .idea-echo b{ font:11px 'Press Start 2P',monospace; display:block; margin-bottom:3px; color:var(--accent); }
-  .insight-line{ font:11px/1.5 'Press Start 2P',monospace; color:#7a5a00; background:#fff2b8; border:3px solid #b8901a; padding:6px 8px; }
+  .idea-echo{ font-size:19px; line-height:1.1; }
+  .idea-echo b{ font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; display:block; margin-bottom:3px; color:var(--accent); }
+  .insight-line{ font:700 14px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#7a5a00; background:#fff2b8; border:3px solid #b8901a; padding:6px 8px; }
   .stat-icon-sm svg{ width:16px; height:16px; }
 
   @media (max-width:820px){
@@ -433,7 +472,7 @@
     #dialogue-panel.panel{ max-height:54vh; }
     #dialogue{ max-height:56vh; }
     #hud{ flex-wrap:wrap; }
-    #event-desc{ font-size:24px; }
+    #event-desc{ font-size:17px; }
   }
 
   #sky{z-index:1} #sky-extras{z-index:2} #backdrops{z-index:3} #ground-layer{z-index:4} #water-layer{z-index:5}
@@ -444,7 +483,7 @@
   #hud .stat{ flex:1 1 0; min-width:90px; }
 
   .stat{ flex:1 1 190px; min-width:150px; }
-  .stat-label{ display:flex; justify-content:space-between; font-family:'Press Start 2P'; font-size:11px; color:#f4e9cf; margin-bottom:4px;}
+  .stat-label{ display:flex; justify-content:space-between; font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; color:#f4e9cf; margin-bottom:4px;}
   .stat-name{ display:inline-flex; align-items:center; gap:5px; }
   .stat-bar-track{ height:14px; background:#0e0a06; border:2px solid #000; position:relative; }
   .stat-bar-fill{ height:100%; width:70%; transition:width .5s ease, background-color .5s ease; }
@@ -461,11 +500,11 @@
   #choice-view{ overflow-y:auto; }
   @media (max-width:820px){
     #choice-list{ overflow:visible; }
-    #event-desc{ font-size:23px; }
-    #idea-input{ font-size:21px; }
+    #event-desc{ font-size:17px; }
+    #idea-input{ font-size:15px; }
     #topbar{ gap:6px; padding:5px 8px; }
     #hud{ flex:1 1 100%; }
-    #round-track{ font-size:10px; min-width:0; }
+    #round-track{ font-size:13px; min-width:0; }
   }
 
   #outcome-panel.active{ display:flex; flex-direction:column; gap:8px; }
@@ -490,7 +529,7 @@
     .dlg-grid{ grid-template-columns:1fr; gap:10px; }
     #outcome-panel .outcome-body{ grid-template-columns:1fr; }
     #predict-rows{ grid-template-columns:1fr; }
-    #event-desc{ font-size:26px; }
+    #event-desc{ font-size:19px; }
     #choice-list{ overflow:visible; }
     #choice-view{ overflow:visible; }
     #outcome-panel.active{ max-height:calc(100vh - 140px); }
@@ -498,35 +537,35 @@
   /* ================= CITY PICKER ================= */
   #screen-city{ flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:26px 18px 30px; }
   #screen-city .city-heading{ font:27px 'Press Start 2P',monospace; color:#f4e9cf; text-shadow:3px 3px 0 #000; margin:0 0 6px; text-align:center; }
-  #screen-city .city-sub{ font-size:23px; color:#e9ddba; margin:0 0 18px; text-align:center; max-width:780px; line-height:1.1; }
+  #screen-city .city-sub{ font-size:17px; color:#e9ddba; margin:0 0 18px; text-align:center; max-width:780px; line-height:1.1; }
   #city-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; width:100%; max-width:1180px; }
   .city-card{ cursor:pointer; background:var(--ui-parchment); border:4px solid var(--ui-dark); box-shadow:0 5px 0 rgba(0,0,0,.45); padding:0; display:flex; flex-direction:column; transition:transform .12s; text-align:left; font:inherit; color:var(--ui-dark); }
-  .city-card:hover{ transform:translateY(-4px); }
+  .city-card:hover, .city-card:focus-visible{ transform:translateY(-4px); border-color:var(--accent); }
   .city-card .cc-top{ height:118px; position:relative; border-bottom:4px solid var(--ui-dark); overflow:hidden; background:#bfe6f5; }
   .city-card .cc-top canvas, .city-card .cc-top img{ width:100%; height:100%; object-fit:cover; display:block; }
   .city-card .cc-body{ padding:10px 12px 12px; display:flex; flex-direction:column; gap:7px; }
-  .city-card h3{ font:15px/1.3 'Press Start 2P',monospace; margin:0; }
-  .city-card .cc-state{ font-size:20px; opacity:.7; line-height:1; }
-  .city-card p{ font-size:21px; line-height:1.05; margin:0; }
+  .city-card h3{ font:700 19px/1.3 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:0; }
+  .city-card .cc-state{ font-size:14px; opacity:.7; line-height:1; }
+  .city-card p{ font-size:15px; line-height:1.05; margin:0; }
   .cc-chips{ display:flex; flex-wrap:wrap; gap:5px; }
-  .cc-chip{ font:10px/1 'Press Start 2P',monospace; padding:5px 6px; border:2px solid var(--ui-dark); background:#e6ddc4; display:inline-flex; align-items:center; gap:4px; }
-  .cc-chip.z-forest{ background:#c7e6b4; } .cc-chip.z-coastal{ background:#b9e2f0; } .cc-chip.z-desert{ background:#f3d9a0; } .cc-chip.z-rainforest{ background:#a8e0b8; } .cc-chip.z-swamp{ background:#cfd9a4; }
+  .cc-chip{ font:700 14px/1 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; padding:5px 6px; border:2px solid var(--ui-dark); background:#e6ddc4; display:inline-flex; align-items:center; gap:4px; }
+  .cc-chip.z-industrial{ background:#d6d3cc; } .cc-chip.z-energy{ background:#f6e7a8; } .cc-chip.z-forest{ background:#c7e6b4; } .cc-chip.z-coastal{ background:#b9e2f0; } .cc-chip.z-desert{ background:#f3d9a0; } .cc-chip.z-rainforest{ background:#a8e0b8; } .cc-chip.z-swamp{ background:#cfd9a4; }
   /* ================= COLLAPSE REPORT ================= */
   .collapse-report{ max-width:900px; width:100%; text-align:left; margin:0 auto 16px; display:none; }
-  .collapse-report h3{ font:16px/1.4 'Press Start 2P',monospace; margin:0 0 8px; color:#a02a1c; }
-  .collapse-report h4{ font:12px/1.5 'Press Start 2P',monospace; margin:14px 0 6px; color:var(--ui-dark); border-bottom:3px dashed rgba(60,40,20,.25); padding-bottom:4px; }
-  .collapse-report p{ font-size:28px; line-height:1.1; margin:0 0 7px; }
-  .cr-lead{ font-size:32px !important; }
-  .cr-hit{ background:#fff7e0; border:3px solid var(--ui-dark); padding:8px 10px; margin-bottom:8px; font-size:27px; line-height:1.1; }
+  .collapse-report h3{ font:700 20px/1.4 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:0 0 8px; color:#a02a1c; }
+  .collapse-report h4{ font:700 15px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:14px 0 6px; color:var(--ui-dark); border-bottom:3px dashed rgba(60,40,20,.25); padding-bottom:4px; }
+  .collapse-report p{ font-size:20px; line-height:1.1; margin:0 0 7px; }
+  .cr-lead{ font-size:23px !important; }
+  .cr-hit{ background:#fff7e0; border:3px solid var(--ui-dark); padding:8px 10px; margin-bottom:8px; font-size:19px; line-height:1.1; }
   .cr-hit b{ color:#a02a1c; } .cr-hit .alt{ display:block; margin-top:4px; color:#1f6a35; }
   .cr-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 4px; }
   .cr-stat{ border:3px solid var(--ui-dark); background:#fff7e0; padding:6px 4px; text-align:center; }
-  .cr-stat span{ display:block; font:11px 'Press Start 2P',monospace; margin-bottom:5px; } .cr-stat b{ font-size:37px; line-height:1; } .cr-stat.bad{ background:#f6c5b8; } .cr-stat.good{ background:#cdeccb; }
+  .cr-stat span{ display:block; font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin-bottom:5px; } .cr-stat b{ font-size:27px; line-height:1; } .cr-stat.bad{ background:#f6c5b8; } .cr-stat.good{ background:#cdeccb; }
   .cr-chart{ width:100%; height:auto; background:#fff7e0; border:3px solid var(--ui-dark); }
-  .cr-legend{ display:flex; gap:14px; flex-wrap:wrap; font:10px 'Press Start 2P',monospace; margin-top:5px; } .cr-legend i{ display:inline-block; width:12px; height:5px; margin-right:5px; vertical-align:middle; }
-  .cr-real{ background:#e9f3fa; border:3px solid #2f6f99; padding:8px 10px; font-size:27px; line-height:1.1; }
+  .cr-legend{ display:flex; gap:14px; flex-wrap:wrap; font:700 14px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin-top:5px; } .cr-legend i{ display:inline-block; width:12px; height:5px; margin-right:5px; vertical-align:middle; }
+  .cr-real{ background:#e9f3fa; border:3px solid #2f6f99; padding:8px 10px; font-size:19px; line-height:1.1; }
   .cr-real b{ color:#1d557a; }
-  .cr-try li{ font-size:27px; line-height:1.1; margin-bottom:5px; }
+  .cr-try li{ font-size:19px; line-height:1.1; margin-bottom:5px; }
   @media (max-width:700px){ .cr-grid{ grid-template-columns:repeat(2,1fr); } }
   .cr-hit .alt b{ color:#1f6a35; }
   #screen-end, #screen-campaign-end{ justify-content:flex-start; overflow-y:auto; padding-top:26px; padding-bottom:30px; }
@@ -534,47 +573,77 @@
   #screen-end > :last-child, #screen-campaign-end > :last-child{ margin-bottom:auto; }
   #screen-city > :first-child{ }
 
-  .insight-line.big{ font-size:12px; margin:6px 0; }
+  .insight-line.big{ font-size:13px; margin:6px 0; }
   .recap-idea{ color:#7a3f9a; } .recap-pred{ opacity:.7; }
   /* ================= CHALLENGE MODE ================= */
   #screen-challenge{ background: radial-gradient(circle at 50% 30%, #3a5a3f, #142016 75%); justify-content:flex-start; overflow-y:auto; padding:70px 14px 30px; }
   #challenge-panel{ width:min(720px,94vw); margin:auto 0; }
-  #challenge-panel h2{ font-family:'Press Start 2P'; font-size:18px; margin:0 0 10px; line-height:1.4; }
-  .ch-sub{ font-size:26px; line-height:1.15; margin:0 0 14px; }
+  #challenge-panel h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:22px;font-weight:700; margin:0 0 10px; line-height:1.4; }
+  .ch-sub{ font-size:19px; line-height:1.15; margin:0 0 14px; }
   .ch-buttons{ display:flex; gap:12px; flex-wrap:wrap; margin:12px 0 4px; }
-  .ch-label{ font-family:'Press Start 2P'; font-size:11px; margin:12px 0 6px; line-height:1.5; }
-  .ch-field{ width:100%; font:25px/1.1 'VT323',monospace; padding:6px 8px; border:3px solid var(--ui-dark); background:#fffdf4; color:var(--ui-dark); }
+  .ch-label{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; margin:12px 0 6px; line-height:1.5; }
+  .ch-field{ width:100%; font:18px/1.1 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; padding:6px 8px; border:3px solid var(--ui-dark); background:#fffdf4; color:var(--ui-dark); }
   textarea.ch-field{ resize:vertical; word-break:break-all; }
   #ch-list{ max-height:32vh; overflow-y:auto; border:3px solid var(--ui-dark); background:#fffaf0; padding:4px 8px; }
-  .ch-item{ display:flex; align-items:center; gap:10px; padding:5px 2px; font-size:25px; line-height:1.1; cursor:pointer; border-bottom:2px dashed rgba(60,40,20,.15); }
+  .ch-item{ display:flex; align-items:center; gap:10px; padding:5px 2px; font-size:18px; line-height:1.1; cursor:pointer; border-bottom:2px dashed rgba(60,40,20,.15); }
   .ch-item input{ width:20px; height:20px; flex-shrink:0; accent-color:var(--accent); }
-  .ch-preview{ border:3px solid var(--ui-dark); background:#fff7e0; padding:10px 12px; margin:10px 0; font-size:26px; line-height:1.15; }
-  .ch-preview b{ display:block; font-family:'Press Start 2P'; font-size:12px; line-height:1.5; margin-bottom:6px; }
-  .ch-err{ color:#a02a1c; font-size:25px; margin:6px 0 0; }
-  .ch-msg{ font-size:25px; margin:4px 0 0; color:#1f6a35; }
-  .ch-round{ border:3px solid var(--ui-dark); background:#fff7e0; padding:8px 10px; margin:8px 0; font-size:25px; line-height:1.15; }
-  .ch-round b{ display:block; font-family:'Press Start 2P'; font-size:11px; line-height:1.5; margin-bottom:4px; }
+  .ch-preview{ border:3px solid var(--ui-dark); background:#fff7e0; padding:10px 12px; margin:10px 0; font-size:19px; line-height:1.15; }
+  .ch-preview b{ display:block; font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; line-height:1.5; margin-bottom:6px; }
+  .ch-err{ color:#a02a1c; font-size:18px; margin:6px 0 0; }
+  .ch-msg{ font-size:18px; margin:4px 0 0; color:#1f6a35; }
+  .ch-round{ border:3px solid var(--ui-dark); background:#fff7e0; padding:8px 10px; margin:8px 0; font-size:18px; line-height:1.15; }
+  .ch-round b{ display:block; font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; line-height:1.5; margin-bottom:4px; }
   .ch-round i{ color:#7a3f9a; display:block; margin-top:4px; }
   .ch-results-box{ width:min(700px,92vw); margin-bottom:14px; text-align:left; }
-  .ch-results-box h3{ font:14px/1.4 'Press Start 2P',monospace; margin:0 0 8px; }
-  .ch-results-box p{ font-size:25px; line-height:1.15; margin:0 0 8px; }
+  .ch-results-box h3{ font:700 18px/1.4 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:0 0 8px; }
+  .ch-results-box p{ font-size:18px; line-height:1.15; margin:0 0 8px; }
   .stat-min-mark{ position:absolute; top:-3px; bottom:-3px; width:3px; margin-left:-1px; background:#fff; box-shadow:0 0 0 1px #000; z-index:2; }
-  .ch-min-row{ display:grid; grid-template-columns:150px 1fr 34px; gap:8px; align-items:center; margin:8px 0 2px; font-size:25px; }
+  .ch-min-row{ display:grid; grid-template-columns:150px 1fr 34px; gap:8px; align-items:center; margin:8px 0 2px; font-size:18px; }
   .ch-min-name{ display:inline-flex; align-items:center; gap:6px; }
   .ch-min-row input[type=range]{ width:100%; accent-color:var(--accent); }
-  .ch-min-row b{ font-family:'Press Start 2P'; font-size:12px; text-align:right; }
-  .ch-min-why{ grid-column:1 / -1; font-size:22px; padding:4px 8px; }
-  .ch-diff{ font-size:24px; margin:6px 0 0; color:#7a5a00; }
+  .ch-min-row b{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:15px;font-weight:700; text-align:right; }
+  .ch-min-why{ grid-column:1 / -1; font-size:16px; padding:4px 8px; }
+  .ch-diff{ font-size:17px; margin:6px 0 0; color:#7a5a00; }
 
   #collection-modal{ position:absolute; inset:0; background:rgba(10,8,5,.82); display:none; align-items:center; justify-content:center; z-index:50; }
 #collection-modal.active{ display:flex; }
 #collection-panel{ width:min(680px,94vw); max-height:86vh; overflow:auto; }
-#collection-panel h2{ font-family:'Press Start 2P'; font-size:18px; margin:0 0 8px; }
-.col-group{ font:12px 'Press Start 2P',monospace; margin:14px 0 6px; color:var(--accent); }
-.col-item{ display:flex; gap:10px; align-items:center; border:3px solid var(--ui-dark); background:#fff7e0; padding:6px 10px; margin-bottom:6px; font-size:24px; line-height:1.1; }
+#collection-panel h2{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:22px;font-weight:700; margin:0 0 8px; }
+.col-group{ font:700 15px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin:14px 0 6px; color:var(--accent); }
+.col-item{ display:flex; gap:10px; align-items:center; border:3px solid var(--ui-dark); background:#fff7e0; padding:6px 10px; margin-bottom:6px; font-size:17px; line-height:1.1; }
 .col-item.locked{ opacity:.5; background:#e6ddc4; }
-.col-item b{ font-family:'Press Start 2P'; font-size:11px; display:block; margin-bottom:3px; line-height:1.4; }
+.col-item b{ font-family:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; font-size:14px;font-weight:700; display:block; margin-bottom:3px; line-height:1.4; }
 
+
+  #leave-fade{ position:fixed; inset:0; z-index:120; background:#1a120c; display:none; align-items:center; justify-content:center; opacity:0; transition:opacity .6s ease; pointer-events:none; }
+  #leave-fade.on{ display:flex; pointer-events:auto; }
+  #leave-fade.show{ opacity:1; }
+  #leave-fade span{ font:700 34px 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#f4e9cf; }
+  /* ================= v3 OVERRIDES: readable, one colour until hover/click ================= */
+  body{ line-height:1.35; }
+  .btn.primary{ font-size:20px; }
+  #btn-idea-submit{ width:auto; align-self:flex-start; }
+  #choice-list .btn{ background:var(--ui-mid); color:var(--ui-parchment); }
+  #choice-list .btn:hover, #choice-list .btn:focus-visible{ background:var(--accent); color:#fff; outline:none; }
+  #choice-list .btn::before{ background:var(--ui-dark); color:var(--ui-parchment); }
+  #choice-list .btn:hover::before{ background:#fff; color:var(--ui-dark); }
+  .mc-ico{ width:64px; display:flex; align-items:center; justify-content:center; }
+  .menu-card b{ font:700 22px/1.3 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; }
+  .menu-card small{ font:400 19px/1.3 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; margin-top:5px; }
+  .cc-chip.cc-locked{ background:#d8ccb0; color:#6b5238; border-style:dashed; }
+  .title-sub{ font-size:20px; }
+  #screen-title{ overflow-y:auto; justify-content:flex-start; padding:3vh 0 3vh; }
+  #screen-title > .title-logo{ margin-top:auto; }
+  #screen-title > #title-class{ margin-bottom:auto; }
+  .title-logo{ font-size:clamp(30px, min(7vw, 9vh), 64px); }
+  .class-chip{ padding:14px 18px; }
+  .class-chip .cc-name{ font-size:18px; }
+  .class-chip .cc-line{ font-size:17px; opacity:.95; }
+  .class-chip .btn{ font-size:16px; padding:9px 14px; }
+  .class-chip .btn.primary{ font-size:18px; }
+  @media (max-height:820px){ .title-icon-row{ margin:4px 0 0; } .title-icon-row svg{ width:clamp(64px,13vh,110px); height:auto; } .menu-stack{ margin-top:14px; gap:12px; } .menu-card{ padding:12px 20px; } }
+  @media (max-height:760px){ .title-sub{ display:none; } }
+  @media (max-height:560px){ .title-icon-row{ display:none; } }
 </style>
 </head>
 <body>
@@ -584,31 +653,41 @@
   <section id="screen-title" class="screen active">
     <h1 class="title-logo">EcoLogic</h1>
     <div class="title-icon-row" id="title-icon-row"></div>
-    <p class="title-sub">You're the newly elected Mayor. Your village's fate — its people, its happiness, its land, and its economy — is in your hands. Every disaster has trade-offs. There is no perfect choice.</p>
-    <button class="icon-btn" id="btn-howto" title="How to Play" style="position:absolute; top:16px; right:16px;">? How to Play</button>
-    <div class="title-buttons">
-      <button class="btn primary" id="btn-start">▶ Quick Play</button>
-      <button class="btn" id="btn-campaign">🏛 Campaign Mode</button>
-      <button class="btn" id="btn-challenge">🤝 Challenge</button>
-      <button class="btn" id="btn-collection">🌱 Collection</button>
+    <p class="title-sub">Be the Mayor. Protect your city's people, nature, and money.</p>
+    <button class="icon-btn" id="btn-howto" title="How to Play" style="position:absolute; top:16px; right:16px;">How to Play</button>
+    <button class="icon-btn" id="btn-collection" title="Restoration Collection" style="position:absolute; top:16px; left:16px;">Collection</button>
+    <div class="menu-stack">
+      <button class="menu-card" id="btn-classroom" type="button"><span class="mc-ico" data-px="school"></span><span><b>Classroom Mode</b><small>Join your teacher's class, or run a class as a teacher.</small></span></button>
+      <button class="menu-card" id="btn-single" type="button"><span class="mc-ico" data-px="town"></span><span><b>Single-Player</b><small>Found a town and keep it alive, level after level.</small></span></button>
     </div>
+    <div id="title-class"></div>
   </section>
+
+  <!-- retired menu (kept hidden so old handlers still find their buttons) -->
+  <div id="screen-single" style="display:none">
+    <button id="btn-single-back" type="button"></button>
+    <button id="btn-campaign" type="button"></button>
+    <button id="btn-start" type="button"></button>
+    <button id="btn-challenge" type="button"></button>
+  </div>
+
+  <div id="leave-fade"><span>You left the class</span></div>
 
   <div id="howto-modal">
     <div class="panel">
       <h2>How to Play</h2>
-      <p><b>Quick Play:</b> pick a real city, then pick one of the ecosystems around it to protect. Over several rounds, ecological disasters will strike that district.</p>
+      <p><b>Classroom Mode:</b> students join with a code from their teacher and play the game the teacher set up. Teachers create classes and give feedback on student ideas. <b>Single-Player</b> never touches your class.</p>
       <p><b>Campaign Mode:</b> found a town in a real city and keep it running for as many levels as you can. After each level you unlock another ecosystem that really surrounds that city, and add a building to your skyline.</p>
       <ul>
         <li>Each disaster gives you 2–3 response options.</li>
         <li>Every option trades off <b>Health</b>, <b>Happiness</b>, <b>Environment</b>, and <b>GDP</b> — none are free, and even the "responsible" choice always costs you something.</li>
         <li>Keep all four stats above zero or your town collapses.</li>
         <li>Click the <b>?</b> next to any scenario if you want the background on what's really going on.</li>
-        <li><b>Think first:</b> type what <i>you</i> would do before you pick the closest option, then predict whether each stat will go up, down, or stay the same. Good thinking earns <b>★ Insight</b>.</li>
+        <li><b>Think first:</b> after you pick an option, predict whether each stat will go up, down, or stay the same. Good predictions earn <b>★ Insight</b>.</li>
         <li><b>Watch your village:</b> it changes with your choices — oil darkens the river, fires spread, trees disappear, and good decisions heal it. Click your villagers to hear what they think!</li>
         <li>After each choice, you'll learn the real story behind it.</li>
         <li>Design your own Mayor before you begin — they will stand in your village and sign your legacy.</li>
-        <li><b>Challenge:</b> one player picks a city, ecosystem, and scenarios and shares a code. A second player pastes it in and plays the same scenarios, then sends back a results code.</li>
+        <li><b>Insight rewards:</b> when your Insight reaches a new milestone you unlock a restoration project that appears in your village <i>and</i> boosts your status bars, so you can last longer.</li>
       </ul>
       <button class="btn primary" id="btn-close-howto">Got it</button>
     </div>
@@ -625,15 +704,15 @@
       <div id="avatar-opts"></div>
       <div class="title-buttons" style="justify-content:center">
         <button class="btn" id="btn-av-random">Randomize</button>
-        <button class="btn primary" id="btn-av-go">Continue ▶</button>
+        <button class="btn primary" id="btn-av-go">Continue</button>
       </div>
     </div>
   </section>
 
   <!-- ============ CITY PICK ============ -->
   <section id="screen-city" class="screen">
-    <button class="icon-btn" id="btn-city-back" title="Back" style="position:absolute; top:16px; left:16px;">◀ Back</button>
-    <button class="icon-btn" id="btn-city-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">⌂ Menu</button>
+    <button class="icon-btn" id="btn-city-back" title="Back" style="position:absolute; top:16px; left:16px;">Back</button>
+    <button class="icon-btn" id="btn-city-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">Menu</button>
     <h2 class="city-heading">Choose Your City</h2>
     <p class="city-sub" id="city-sub"></p>
     <div id="city-grid"></div>
@@ -648,7 +727,7 @@
       <input id="town-name" maxlength="18" placeholder="Town name" aria-label="Town name">
       <div id="town-flag-opts" class="av-row"></div>
       <div class="title-buttons" style="justify-content:center">
-        <button class="btn primary" id="btn-town-go">Found the Town ▶</button>
+        <button class="btn primary" id="btn-town-go">Found the Town</button>
       </div>
     </div>
   </section>
@@ -656,16 +735,16 @@
   <!-- ============ BIOME SELECT ============ -->
   <!-- ============ CHALLENGE MODE ============ -->
   <section id="screen-challenge" class="screen">
-    <button class="icon-btn" id="btn-ch-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">⌂ Menu</button>
+    <button class="icon-btn" id="btn-ch-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">Menu</button>
     <div class="panel" id="challenge-panel">
 
       <div id="ch-hub">
         <h2>Challenge Mode</h2>
         <p class="ch-sub">Player 1 builds a challenge. Player 2 plays it. Then Player 2 sends back a results code so Player 1 can see what happened.</p>
         <div class="ch-buttons" style="flex-direction:column; align-items:stretch;">
-          <button class="btn primary" id="btn-ch-create">✎ Create a challenge (Player 1)</button>
-          <button class="btn" id="btn-ch-join">▶ Play a challenge (Player 2)</button>
-          <button class="btn" id="btn-ch-read">📋 Read someone's results</button>
+          <button class="btn primary" id="btn-ch-create">Create a challenge (Player 1)</button>
+          <button class="btn" id="btn-ch-join">Play a challenge (Player 2)</button>
+          <button class="btn" id="btn-ch-read">Read someone's results</button>
         </div>
       </div>
 
@@ -687,7 +766,7 @@
         <p class="ch-err" id="ch-err"></p>
         <div class="ch-buttons">
           <button class="btn primary" id="ch-gen" type="button">Make share code</button>
-          <button class="btn" type="button" data-ch-back>◀ Back</button>
+          <button class="btn" type="button" data-ch-back>Back</button>
         </div>
         <div id="ch-out" style="display:none">
           <div class="ch-label">Send this code to Player 2:</div>
@@ -708,8 +787,8 @@
         <div id="ch-join-preview" class="ch-preview" style="display:none"></div>
         <p class="ch-err" id="ch-join-err"></p>
         <div class="ch-buttons">
-          <button class="btn primary" id="ch-join-go" type="button" disabled>Choose your Mayor ▶</button>
-          <button class="btn" type="button" data-ch-back>◀ Back</button>
+          <button class="btn primary" id="ch-join-go" type="button" disabled>Choose your Mayor</button>
+          <button class="btn" type="button" data-ch-back>Back</button>
         </div>
       </div>
 
@@ -719,14 +798,14 @@
         <textarea id="ch-res-code" class="ch-field" rows="4" placeholder="ECR1-..." aria-label="Results code"></textarea>
         <p class="ch-err" id="ch-res-err"></p>
         <div id="ch-res-out"></div>
-        <div class="ch-buttons"><button class="btn" type="button" data-ch-back>◀ Back</button></div>
+        <div class="ch-buttons"><button class="btn" type="button" data-ch-back>Back</button></div>
       </div>
 
     </div>
   </section>
 
   <section id="screen-biome" class="screen">
-    <button class="icon-btn" id="btn-biome-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">⌂ Menu</button>
+    <button class="icon-btn" id="btn-biome-menu" title="Main Menu" style="position:absolute; top:16px; right:16px;">Menu</button>
     <h2 class="biome-heading" id="biome-heading">Choose Your Village's Biome</h2>
     <div class="biome-grid" id="biome-grid"></div>
   </section>
@@ -736,9 +815,10 @@
     <div id="scene"><canvas id="city-canvas"></canvas></div>
     <div id="topbar">
       <div id="game-controls">
-        <button class="icon-btn" id="btn-pause" title="Pause">⏸</button>
-        <button class="icon-btn" id="btn-restart" title="Restart">↺</button>
-        <button class="icon-btn" id="btn-menu" title="Main Menu"><i id="icon-menu-house"></i></button>
+        <button class="icon-btn" id="btn-pause" title="Pause">Pause</button>
+        <button class="icon-btn" id="btn-restart" title="Restart">Restart</button>
+        <button class="icon-btn" id="btn-menu" title="Main Menu"><i id="icon-menu-house"></i>Menu</button>
+        <span id="cls-game-controls" style="display:none; gap:6px"></span>
       </div>
       <div id="round-track"><span id="mayor-name"></span>ROUND <span id="round-num">1</span> / <span id="round-total">4</span><span class="insight">★ <span id="insight-val">0</span></span></div>
       <div id="hud">
@@ -748,8 +828,9 @@
         <div class="stat gdp"><div class="stat-label"><span class="stat-name"><i id="icon-gdp"></i>GDP</span><span id="val-gdp">70</span></div><div class="stat-bar-track"><div class="stat-bar-fill" id="bar-gdp"></div></div></div>
       </div>
     </div>
+    <div id="unlock-banner" aria-live="polite"></div>
     <div id="dialogue">
-      <button id="btn-peek" title="Hide / show the panel so you can see your village">👁 Village</button>
+      <button id="btn-peek" title="Hide / show the panel so you can see your village">Village</button>
       <div class="panel" id="dialogue-panel">
         <div id="choice-view">
           <div class="dlg-grid">
@@ -761,7 +842,7 @@
               </h3>
               <p id="event-desc">Event description goes here.</p>
               <div id="idea-box">
-                <label for="idea-input">💭 What would YOU do? <small>(optional)</small></label>
+                <label for="idea-input">What would YOU do? <small>(optional)</small></label>
                 <textarea id="idea-input" rows="2" maxlength="260" placeholder="Type your own plan, then pick the closest option →"></textarea>
               </div>
             </div>
@@ -772,10 +853,10 @@
           </div>
         </div>
         <div id="predict-view">
-          <h3>🔮 Predict the impact</h3>
+          <h3>Predict the impact</h3>
           <p class="predict-sub">You chose: <b id="predict-choice"></b><br>How do you think each stat will change?</p>
           <div id="predict-rows"></div>
-          <div class="predict-actions"><button class="btn primary" id="btn-predict-lock" disabled>Lock it in ▶</button><button class="linkbtn" id="btn-predict-skip" type="button">skip</button></div>
+          <div class="predict-actions"><button class="btn primary" id="btn-predict-lock" disabled>Lock it in</button><button class="linkbtn" id="btn-predict-skip" type="button">skip</button></div>
         </div>
         <div id="outcome-panel">
           <div class="outcome-body">
@@ -792,7 +873,7 @@
             <p id="outcome-fact-text"></p>
           </div>
           </div>
-          <button class="btn primary" id="btn-continue">Continue ▶</button>
+          <button class="btn primary" id="btn-continue">Continue</button>
         </div>
       </div>
     </div>
@@ -801,10 +882,10 @@
   <!-- Pause overlay (lives inside #app so it can sit over the game screen) -->
   <div id="pause-overlay">
     <div class="panel">
-      <h2>⏸ Paused</h2>
+      <h2>Paused</h2>
       <div class="title-buttons">
-        <button class="btn primary" id="btn-resume">▶ Resume</button>
-        <button class="btn" id="btn-pause-restart">↺ Restart Village</button>
+        <button class="btn primary" id="btn-resume">Resume</button>
+        <button class="btn" id="btn-pause-restart">Restart Village</button>
         <button class="btn" id="btn-pause-menu"><i id="icon-pausemenu-house"></i>Main Menu</button>
       </div>
     </div>
@@ -851,10 +932,11 @@
       </div>
     </div>
     <div class="title-buttons">
-      <button class="btn primary" id="btn-play-again">↺ Play Again</button>
+      <button class="btn primary" id="btn-play-again">Play Again</button>
       <button class="btn" id="btn-new-biome">Other Ecosystem</button>
       <button class="btn" id="btn-new-city">New City</button>
-      <button class="btn" id="btn-end-menu">⌂ Menu</button>
+      <button class="btn" id="btn-end-menu">Menu</button>
+      <span id="cls-end-controls" style="display:none; gap:12px; flex-wrap:wrap"></span>
     </div>
   </section>
 
@@ -878,7 +960,7 @@
       </div>
 
       <div class="title-buttons" style="justify-content:center">
-        <button class="btn primary" id="btn-levelup-continue">Continue ▶</button>
+        <button class="btn primary" id="btn-levelup-continue">Continue</button>
       </div>
     </div>
   </section>
@@ -901,8 +983,8 @@
       </div>
     </div>
     <div class="title-buttons">
-      <button class="btn primary" id="btn-campaign-again">↺ Try Again</button>
-      <button class="btn" id="btn-campaign-end-menu">⌂ Menu</button>
+      <button class="btn primary" id="btn-campaign-again">Try Again</button>
+      <button class="btn" id="btn-campaign-end-menu">Menu</button>
     </div>
   </section>
 
@@ -930,6 +1012,82 @@
       "..kfk..",
       "...k..."
     ], palette:{ k:"#2b1d14", f:"#c0503f" } },
+
+    town: { rows:[
+      "...kk.........",
+      "..kRRk.....kk.",
+      ".kRRRRk...kggk",
+      "kRRRRRRk.kgggk",
+      "kwwwwwwk.kgggk",
+      "kwbwwbwk..kkk.",
+      "kwwddwwk...t..",
+      "kwwddwwk...t..",
+      "kkkkkkkk...t.."
+    ], palette:{ k:"#2b1d14", R:"#c0503f", w:"#f4e9cf", b:"#4a86c9", d:"#6b4a30", g:"#4a9d5f", t:"#6b4a30" } },
+
+    school: { rows:[
+      "......k......",
+      ".....kff.....",
+      "......k......",
+      "....kkkkk....",
+      "...kwwwwwk...",
+      "..kkkkkkkkk..",
+      "..kwwwwwwwk..",
+      "..kwbwkwbwk..",
+      "..kwwwkwwwk..",
+      "..kwbwkwbwk..",
+      "..kwwwkwwwk..",
+      "..kkkkkkkkk.."
+    ], palette:{ k:"#2b1d14", w:"#f4e9cf", b:"#4a86c9", f:"#c0503f" } },
+
+    board: { rows:[
+      "kkkkkkkkkkkkk",
+      "kfffffffffffk",
+      "kfgggggggggfk",
+      "kfgwwwwwwwgfk",
+      "kfgggggggggfk",
+      "kfgwwwwggggfk",
+      "kfgggggggggfk",
+      "kfffffffffffk",
+      "kkkkkkkkkkkkk",
+      "..k.......k.."
+    ], palette:{ k:"#2b1d14", f:"#a8743f", g:"#2f6b4a", w:"#f4e9cf" } },
+
+    book: { rows:[
+      ".kkkkk.kkkkk.",
+      "kwwwwwkwwwwwk",
+      "kwkkkwkwkkkwk",
+      "kwwwwwkwwwwwk",
+      "kwkkkwkwkkkwk",
+      "kwwwwwkwwwwwk",
+      "kwwwwwkwwwwwk",
+      ".kkkkkkkkkkk."
+    ], palette:{ k:"#2b1d14", w:"#f4e9cf" } },
+
+    factory: { rows:[
+      "..kk.......",
+      "..kk..kk...",
+      "..kk..kk...",
+      "kkkkkkkkkkk",
+      "kfffwffwffk",
+      "kfffwffwffk",
+      "kfffffffffk",
+      "kkkkkkkkkkk"
+    ], palette:{ k:"#2b1d14", f:"#a8776a", w:"#f4e9cf" } },
+
+    turbine: { rows:[
+      "....w....",
+      "....w....",
+      "w...w...w",
+      ".w..w..w.",
+      "..w.w.w..",
+      "...www...",
+      "....d....",
+      "....k....",
+      "....k....",
+      "....k....",
+      "...kkk..."
+    ], palette:{ w:"#f4f6f8", d:"#2b1d14", k:"#8a8f98" } },
 
     smiley: { rows:[
       ".kkkkk.",
@@ -2175,7 +2333,11 @@
      each permanently added to their town, and each one unlocking a
      tied-in special event that only appears once it's been built.
   ============================================================ */
-  const ZONE_SHORT = { coastal:"Fishing town by the sea", desert:"Oasis town on the sand", rainforest:"Canopy village in the jungle", swamp:"Stilt village in the wetlands" };
+  BIOMES.industrial = Object.assign({}, BIOMES.forest, { name:"Industrial District", tagline:"Factories and trucking routes that employ much of the city.", iconSprite:"factory", previewClass:"prev-industrial",
+    previewSprites:[ { sprite:"factory", size:44 }, { sprite:"smoke", size:30 } ], events:[] });
+  BIOMES.energy = Object.assign({}, BIOMES.forest, { name:"Energy Quarter", tagline:"Power, solar projects, and the push to use less electricity.", iconSprite:"turbine", previewClass:"prev-energy",
+    previewSprites:[ { sprite:"turbine", size:34 }, { sprite:"panel", size:34 } ], events:[] });
+  const ZONE_SHORT = { industrial:"Factory town with smokestacks", energy:"Solar and wind town", coastal:"Fishing town by the sea", desert:"Oasis town on the sand", rainforest:"Canopy village in the jungle", swamp:"Stilt village in the wetlands" };
 
   const BUILDINGS = [
     { key:"market", name:"Market Row", icon:"coin", zone:null, targetStat:"gdp",
@@ -2262,7 +2424,7 @@
      RESTORATION ITEMS: unlocked by lifetime Insight, shown only in their own biome
   ============================================================ */
   const INSIGHT_KEY = "ecologic-insight-total";
-  const ZONE_WORD = { forest:"forest", coastal:"coastal", desert:"desert", rainforest:"rainforest", swamp:"wetland" };
+  const ZONE_WORD = { industrial:"industrial", energy:"energy", forest:"forest", coastal:"coastal", desert:"desert", rainforest:"rainforest", swamp:"wetland" };
   const ITEMS = [
     { id:"birdbox", zone:"forest", need:4, name:"Bird Boxes", on:"land",
       fact:"Nest boxes give cavity-nesting birds like bluebirds a safe home where old dead trees have been cleared. The birds then eat huge numbers of insects, a natural kind of pest control." },
@@ -2291,6 +2453,13 @@
     { id:"boardwalk", zone:"swamp", need:38, name:"Wetland Boardwalk", on:"land",
       fact:"Raised boardwalks let people explore wetlands without trampling soil or disturbing nesting animals." }
   ];
+  // Reaching an item's Insight milestone also boosts the current status bars.
+  const ITEM_BOOST = { birdbox:{environment:5,happiness:2}, nursery:{environment:7,gdp:2}, crossing:{environment:8,health:3},
+    oysterreef:{environment:5,health:2}, dunegrass:{environment:6,happiness:2}, mangrove:{environment:8,gdp:3},
+    raingarden:{environment:5,health:2}, cactusnursery:{environment:6,gdp:3}, waterstation:{environment:7,happiness:3},
+    canopywalk:{gdp:6,happiness:3}, seedbank:{environment:8,health:3}, floatingisland:{environment:6,health:3}, boardwalk:{gdp:6,environment:4} };
+  const BOOST_NAME = { health:"Health", happiness:"Happiness", environment:"Environment", gdp:"GDP" };
+  function boostText(b){ return Object.keys(b).map(k=> "+" + b[k] + " " + BOOST_NAME[k]).join(", "); }
   const ITEM_DEFS = {}; ITEMS.forEach((it, n)=>{ it.n = n; ITEM_DEFS[it.id] = it; });
   const RANKS = [[0,"Seedling"],[10,"Sprout"],[25,"Ranger"],[50,"Ecologist"],[100,"Steward"]];
   function getTotalInsight(){ try{ return Number(localStorage.getItem(INSIGHT_KEY)) || 0; }catch(e){ return 0; } }
@@ -2301,6 +2470,16 @@
     const before = getTotalInsight(), after = before + n;
     try{ localStorage.setItem(INSIGHT_KEY, String(after)); }catch(e){}
     return ITEMS.filter(it=> it.need > before && it.need <= after);
+  }
+
+  let unlockTimer = null;
+  function showUnlock(items, boost){
+    const el = document.getElementById("unlock-banner"); if(!el) return;
+    el.innerHTML = '<span class="ub-tag">UNLOCKED</span><span><span class="ub-name">' + items.map(i=> i.name).join(" + ") + '</span><span class="ub-boost">Status boost: ' + boostText(boost) + '</span></span>';
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    STAT_KEYS.forEach(k=>{ const st = document.querySelector("#hud .stat." + k); if(!st) return; st.classList.remove("boosted"); if(boost[k]){ void st.offsetWidth; st.classList.add("boosted"); } });
+    const S = Village.S; Object.keys(boost).forEach((k,n)=>{ S.pops.push({ i:9.5, j:8.9, dy:110 + n*20, text:"BOOST " + BOOST_NAME[k].toUpperCase() + " +" + boost[k], col:"#ffe27a", t0:S.time2, life:3.6 }); });
+    clearTimeout(unlockTimer); unlockTimer = setTimeout(()=>{ STAT_KEYS.forEach(k=>{ const st = document.querySelector("#hud .stat." + k); if(st) st.classList.remove("boosted"); }); }, 2200);
   }
 
   /* ============================================================
@@ -2341,6 +2520,7 @@
   function showScreen(id){
     document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
     document.getElementById(id).classList.add("active");
+    if(id === "screen-title" && window.EcoClassroom && window.EcoClassroom.refreshTitle) window.EcoClassroom.refreshTitle();
   }
 
   /* ============================================================
@@ -2348,7 +2528,7 @@
   ============================================================ */
   let pendingFlow = "quick"; // "quick" or "campaign" — decides what the avatar screen's Continue button does next
   document.getElementById("btn-start").addEventListener("click", ()=>{
-    pendingFlow = (window.EcoClassroom && window.EcoClassroom.getAssignment()) ? "class-play" : "quick";
+    pendingFlow = "quick";
     buildAvatarScreen();
     showScreen("screen-avatar");
   });
@@ -2357,6 +2537,10 @@
     buildAvatarScreen();
     showScreen("screen-avatar");
   });
+  document.getElementById("btn-classroom").addEventListener("click", ()=>{ if(window.EcoClassroom) window.EcoClassroom.open(); });
+  document.getElementById("btn-single").addEventListener("click", ()=> document.getElementById("btn-campaign").click());
+  document.querySelectorAll("[data-px]").forEach(el=>{ el.innerHTML = pixelSVG(el.dataset.px, { size:56 }); });
+  document.getElementById("btn-single-back").addEventListener("click", goToTitle);
   document.getElementById("btn-howto").addEventListener("click", ()=>{
     document.getElementById("howto-modal").classList.add("active");
   });
@@ -2381,13 +2565,14 @@
   function openCollection(){
     const t = getTotalInsight(), modal = document.getElementById("collection-modal"), panel = document.getElementById("collection-panel");
     let h = '<h2>Restoration Collection</h2><div class="insight-line" style="margin-bottom:8px">★ ' + t + ' Insight · Rank: ' + rankFor(t) + '</div>' +
-      '<p style="font-size:24px;margin:0 0 6px">Earn Insight by predicting stat changes and sharing your own ideas. Each item appears in its own ecosystem.</p>';
+      '<p style="font-size:24px;margin:0 0 6px">Earn Insight by predicting stat changes and sharing your own ideas. Each milestone unlocks a project that appears in your village and boosts your status bars.</p>';
     ZONE_LIST.forEach(z=>{
+      if(!ITEMS.some(i=> i.zone === z)) return;
       h += '<div class="col-group">' + ZONE_WORD[z].toUpperCase() + '</div>';
       ITEMS.filter(i=> i.zone === z).forEach(it=>{
         const open = it.need <= t;
         h += '<div class="col-item' + (open ? '' : ' locked') + '">' + pixelSVG(BIOMES[z].iconSprite, { size:22 }) +
-          '<span><b>' + (open ? it.name : '🔒 ' + it.name) + '</b>' + (open ? it.fact : 'Unlocks at ' + it.need + ' Insight') + '</span></div>';
+          '<span><b>' + (open ? it.name : 'Locked: ' + it.name) + '</b>' + (open ? it.fact : 'Unlocks at ' + it.need + ' Insight') + '<span class="boostline">Reward: ' + boostText(ITEM_BOOST[it.id] || {}) + ' to your status bars</span></span></div>';
       });
     });
     h += '<div class="title-buttons" style="justify-content:center"><button class="btn primary" id="btn-close-collection">Close</button></div>';
@@ -2430,14 +2615,128 @@
      CITIES — each city lists only ecosystems that really exist
      in or near it. Tokens ({WOODS}, {BAY}, ...) fill event text.
   ============================================================ */
+  /* ============================================================
+     NASHVILLE LEVELS: written by the EcoLogic team (district scenarios, answers, and stat changes).
+     Effects are [health, happiness, environment, gdp].
+  ============================================================ */
+  const NE = (id, sprite, title, desc, info, rows)=> ({ id, sprite, title, desc, info,
+    choices: rows.map(r=> ({ label:r[0], effects:{ health:r[1][0], happiness:r[1][1], environment:r[1][2], gdp:r[1][3] }, fact:r[2] })) });
+  const NASH = {
+    industrial: [
+      NE("n_ind_trucks","smoke","Smog from Factory Trucking",
+        "Primary pollutants from Nashville's truck use in the Industrial District have contributed to secondary ground-level ozone, a major part of smog. Factory trucking is responsible for 20% of jobs in the city, but the health effects of smog are affecting some locals. What should you propose?",
+        "Ground-level ozone is not emitted directly. It forms when pollution from vehicles and factories reacts with sunlight on hot days. It irritates the lungs and is a main ingredient of smog.",
+        [["Require companies to switch their trucks to electric vehicles over the next year.",[5,2,8,-10],"Electric trucks cut the tailpipe pollution that makes ozone, so the air gets cleaner and breathing gets easier. The catch is cost: new trucks and chargers are expensive, and companies have to pay for them up front."],
+         ["Stop tracking pollutant levels to avoid environmental regulation laws and continue trucking.",[-8,2,-15,10],"Without measurements, no rule can be enforced, so business goes on as usual and the jobs stay. But the smog does not go away just because nobody is counting it. People still breathe it, and the environment pays."],
+         ["Restrict truck traffic in the Industrial District.",[8,-4,5,-5],"Fewer trucks means less pollution and healthier neighbors. But 20% of the city's jobs depend on trucking, so deliveries slow down, businesses lose money, and some workers are unhappy."]]),
+      NE("n_ind_boiler","flame","An Old Factory Boiler",
+        "A factory in the Industrial District proposes replacing an old natural-gas boiler. The project would reduce nitrogen oxide emissions, which contribute to ground-level ozone, but installation would require a production shutdown of about two weeks. What should you propose?",
+        "Nitrogen oxides (NOx) are gases released when fuel burns at high temperatures. They help form smog and can make asthma worse. Newer boilers are built to release much less of them.",
+        [["Help fund a high-efficiency boiler and require the factory to report its emissions after installation.",[5,2,6,-5],"Sharing the cost makes the upgrade easier for the factory, and the reporting shows whether it really worked. The city spends money, but the air improves and the factory stays on board."],
+         ["Require the factory to install the cleaner boiler within six months, even if production is interrupted.",[7,-3,6,-8],"A firm deadline gets the pollution down fastest. But the two-week shutdown costs the factory money and hours for workers, and the factory may feel the city is being harsh."],
+         ["Let the factory keep its current boiler and make equipment changes only if they become profitable.",[-5,2,-7,3],"Nothing is interrupted, so everyone's schedule stays the same. But the old boiler keeps releasing extra nitrogen oxides, and cleaner equipment may never be installed if it never seems profitable."]]),
+      NE("n_ind_school","warning","Diesel Trucks Past a School",
+        "A proposed delivery schedule would send about 60 diesel truck trips per weekday past a school near an Industrial District access road. Changing the schedule could reduce exposure near school arrival and dismissal times, but might delay deliveries. What should you propose?",
+        "Diesel exhaust contains tiny particles and gases that children breathe in more of, relative to their size. Pollution is highest right next to busy roads, and arrival and dismissal times are when many kids are outside.",
+        [["Keep trucks away from the school during arrival and dismissal, and shift deliveries to other hours.",[6,-2,3,-4],"Moving trucks away from the busiest times protects kids when they are outdoors. It costs a little in delays, and some drivers and businesses will need to change their routines."],
+         ["Build a designated truck route that avoids the school and nearby residential streets.",[7,2,4,-10],"A separate route keeps exhaust away from the school and homes for good, and neighbors are happy. Building a road takes a lot of money and time."],
+         ["Keep the delivery schedule and add signs asking drivers not to idle near the school.",[-4,1,-4,3],"Signs are cheap and deliveries stay on time. But the trucks still pass by 60 times a day, and asking drivers nicely does little to cut the pollution kids breathe."]]),
+      NE("n_ind_peak","sun","Summer Power Crunch",
+        "A summer energy plan estimates that Industrial District businesses could cut electricity use by 10% on the hottest afternoons by shifting some operations to other hours. The change could reduce urban heat island effect during peak periods but would affect work schedules and delivery timing. What should you propose?",
+        "An urban heat island is a city that is hotter than the land around it, because pavement and buildings soak up heat. On the hottest afternoons, air conditioners and factories all use power at once, which strains the grid.",
+        [["Offer grants for efficient motors and cooling equipment, with businesses choosing when to schedule upgrades.",[3,2,5,-4],"Grants help businesses use less power without being forced to change their schedules. It costs the city money, and the savings arrive gradually as each business upgrades."],
+         ["Require participating businesses to shift electricity-heavy work away from peak afternoon hours.",[4,-4,5,-8],"Moving heavy work off the hottest hours cuts the peak fastest. But it upends work schedules and delivery timing, which hurts businesses and frustrates workers."],
+         ["Allow businesses to run diesel generators during peak hours to avoid changing production schedules.",[-5,7,-7,5],"Production stays on schedule and everyone is pleased in the short run. But diesel generators add exhaust and heat exactly when the air is already at its worst."]])
+    ],
+    coastal: [
+      NE("n_wf_erosion","shovel","Muddy Runoff from a Construction Site",
+        "A construction proposal near the Cumberland River would disturb 8 acres of soil. Heavy rain could carry sediment from the site into the river, while a drainage basin runoff-control plan would add cost and time to construction. What should you propose?",
+        "Sediment is loose soil. When it washes into a river it clouds the water, buries the places where fish and insects live, and carries pollution with it. Erosion barriers and bioswales slow the water so the soil stays put.",
+        [["Require the company to install erosion barriers and bioswales before construction begins.",[3,2,7,-9],"Stopping runoff before it starts keeps the river clear. The company pays for it and construction starts later, so the project costs more."],
+         ["Allow construction to proceed and inspect the site only if residents report muddy runoff.",[-3,2,-7,5],"Building is fast and cheap, but by the time muddy runoff is noticed, the damage to the river is already done."],
+         ["Move the most soil-disturbing work out of the rainy season and require basic runoff controls.",[2,-1,5,-5],"Timing the digging for dry weather cuts the risk a lot at a smaller cost. It slows the schedule and is not as protective as full controls if a surprise storm hits."]]),
+      NE("n_wf_dock","drop","A Fueling Dock on the River",
+        "A riverfront business proposes a small fueling dock with extensive fuel storage. A spill could contaminate the water and harm aquatic organisms, but spill prevention and response supplies would add installation costs. What should you propose?",
+        "Even a small fuel spill spreads across the surface of the water and harms fish, insects, and birds. Preventing spills with shutoff equipment and practice is much easier than cleaning up after one.",
+        [["Require automatic shutoff equipment, routine inspections, and a practiced spill-response plan.",[4,-1,6,-4],"Prevention plus practice means a small mistake does not turn into a river-wide spill. It adds cost and paperwork for the business."],
+         ["Approve the dock with standard tanks and require staff to keep spill-response supplies on site.",[0,2,-2,4],"The dock gets built affordably, and supplies help with small spills. But without automatic shutoffs, a bigger accident could still reach the river."],
+         ["Reject fuel storage at the dock and require boats to refuel at an existing facility elsewhere.",[2,-3,5,-5],"The river is safest with no fuel on its banks. But boaters have to travel farther, and the business loses a chance to earn money."]]),
+      NE("n_wf_outfall","bin","A Storm Drain Outfall",
+        "A stormwater plan identifies a Waterfront outfall receiving runoff from a large neighborhood of streets and parking lots. The runoff can carry litter, tire particles, and oil residue toward the river. What should you propose?",
+        "When it rains, water runs across streets and parking lots, picks up litter, oil, and tire particles, and flows through storm drains straight into the river with no cleaning. Plants and filters can catch much of it.",
+        [["Install a curbside filter and planted rain garden, then budget for regular maintenance.",[3,2,7,-5],"Filters and rain gardens clean the water before it reaches the river, and they look nice, too. They cost money to build and need regular upkeep to keep working."],
+         ["Add street-cleaning visits before forecast heavy rain and collect litter near the outfall.",[2,2,4,-3],"Sweeping up before a storm removes a lot of the trash that would have washed away. It is cheaper than building filters, but it does not clean the oil and tiny particles."],
+         ["Post signs asking drivers not to litter, without changing stormwater treatment or street cleaning.",[-2,1,-7,2],"Signs are almost free, but they do not touch the runoff itself. The river keeps getting the same dirty water after every rain."]]),
+      NE("n_wf_flood","stormcloud","Apartments on the Floodplain",
+        "A proposed Waterfront development would place 30 apartments and ground-floor businesses on land identified in the project plan as vulnerable to river flooding. Raising the buildings and preserving space for floodwater would cost more and reduce the usable area. What should you propose?",
+        "A floodplain is flat land beside a river that fills with water when the river rises. Leaving open space lets the water spread out and soak in safely, which protects the buildings and the neighbors downstream.",
+        [["Require flood-resistant construction and preserve an open area where floodwater can spread safely.",[5,1,5,-11],"Raised buildings and open space keep people and property safer when the river rises. It costs the builder more, and there is less space to rent."],
+         ["Approve the proposal as designed and rely on flood warnings and evacuation plans.",[-7,3,-6,7],"More apartments and shops means more money and housing right away. But warnings do not stop water from damaging buildings, and a big flood could put people in danger."],
+         ["Reduce the number of buildings and move the remaining construction farther from the river.",[3,-7,6,-8],"Building farther from the river is the safest for people and nature. It means fewer apartments, so less money and fewer homes for people who wanted to live there."]])
+    ],
+    energy: [
+      NE("n_en_school","sun","Sweltering Classrooms",
+        "A Nashville public school in the Energy Quarter has an aging cooling system. On hot days, classrooms become uncomfortable, while the current system uses more electricity than a replacement unit would. A new system would require a major upfront expense. What should you propose?",
+        "Heat pumps move heat instead of making it, so they can cool (and heat) a building using much less electricity than an old system. Insulation keeps the cool air in, so the system works even less.",
+        [["Replace the system with efficient heat pumps and improve insulation during the same project.",[4,4,6,-11],"Cooler classrooms, lower power bills, and less electricity use over time. The big price tag up front is the hard part."],
+         ["Repair the current system and replace only the least efficient units this year.",[2,2,2,-4],"A smaller, cheaper fix helps right away and spreads the cost out. But the school still wastes electricity, and some rooms stay uncomfortable."],
+         ["Delay the work and keep the current system running through another summer.",[-6,-4,-5,3],"Saving money now keeps the budget happy. But students and teachers stay hot, which makes it harder to learn, and the old system keeps wasting electricity."]]),
+      NE("n_en_solar","panel","Solar Panels Over a Parking Lot",
+        "A proposal would install solar panels over a large Energy Quarter parking lot, producing electricity while shading parked cars. The project would take about 18 months to build and require a city contribution toward installation. What should you propose?",
+        "Putting solar panels over a parking lot uses land that is already paved, so no new habitat is used up. The panels make clean electricity and the shade keeps cars and pavement cooler.",
+        [["Build the solar canopies and use the electricity for nearby public buildings.",[2,3,7,-6],"Clean power for public buildings, shade for drivers, and less pollution from power plants. The city has to pay part of the cost and wait about 18 months."],
+         ["Start with canopies over one section of the lot and expand if the cost and energy results meet targets.",[1,2,4,-5],"Starting small lowers the risk and shows if it works before spending more. The benefits arrive more slowly."],
+         ["Keep the lot unchanged and buy electricity through the current supply arrangement.",[0,1,-4,2],"Nothing to build and no extra cost right now. But the lot stays hot and bare, and the city keeps buying power from the same sources."]]),
+      NE("n_en_dam","river","Proposal for a Hydroelectric Dam",
+        "In order to create more energy resources for the city, and keep it sustainable, some lobbyists want to install a large hydroelectric dam in the city. The dam construction could alter river flow and affect fish and wildlife habitat. What should you propose?",
+        "A hydroelectric dam makes electricity from flowing water without burning fuel. But a dam also changes how a river flows, can block fish from swimming upstream, and floods the land behind it.",
+        [["Approve the dam and begin construction, prioritizing new electricity supply and construction jobs.",[-5,2,-8,8],"Power and jobs arrive fast, which helps the city's money. But the river changes, fish and wildlife lose their homes, and the damage is hard to undo."],
+         ["Commission an independent review of energy output, river impacts, and costs before deciding whether to build.",[0,-1,2,-2],"A careful review means the city chooses with real information. It costs a little and delays any new power, which can frustrate people who wanted a quick answer."],
+         ["Reject the dam and invest in energy efficiency and solar panels on existing buildings instead.",[2,1,5,-8],"The river stays as it is, and efficiency and rooftop solar cut energy use with little harm. It costs money to do and does not add as much new power as a big dam."]]),
+      NE("n_en_vans","warning","Electric Delivery Vans",
+        "A group of pastry businesses plans to replace 50 delivery vans with electric vehicles. The local charging plan would require new chargers and upgrades to the electrical service at a shared Energy Quarter depot. What should you propose?",
+        "Electric vans make no tailpipe exhaust, so the air near streets gets cleaner. Charging them all at once, though, can overload the power grid, so many fleets charge at different times of day.",
+        [["Help pay for depot chargers and require a schedule that avoids charging all vans at peak hours.",[4,3,4,-8],"Cleaner air, a stable power grid, and happy businesses. The city's share of the cost is large."],
+         ["Install enough chargers for half the vans now and review costs and usage before expanding.",[2,1,3,-3],"A cautious start spends less and teaches the city what works. Half the vans still burn diesel until the next stage."],
+         ["Let businesses continue using diesel vans until they can pay for chargers and vehicles themselves.",[-4,1,-5,3],"The city spends nothing and the bakeries stay on their usual routes. But diesel exhaust keeps coming out of the vans and the switch may take a long time."]])
+    ],
+    forest: [
+      NE("n_dh_park","paw","A Park Loved Too Much",
+        "Nashville's new park is a huge hit, with many visitors coming on sunny Saturdays. Now the grass is dying, the trash bins overflow, and some wildlife has become aggressive after being fed by visitors. What should you propose?",
+        "When too many people visit a place, they can trample plants and pack down the soil. Food scraps and trash can also teach wild animals to depend on people, which is unsafe for both.",
+        [["Keep the park fully open, add more bins and weekend staff, and post signs asking visitors not to feed wildlife.",[3,3,2,-4],"Everyone can still enjoy the park, and cleanup gets easier. It costs money for staff and bins, and the grass still gets worn when crowds are large."],
+         ["Keep current park operations to avoid extra costs and preserve unrestricted access.",[-5,3,-6,3],"Free access and no new costs keep visitors happy for now. But the grass keeps dying, trash piles up, and the wildlife problems get worse."],
+         ["Limit visiting hours so the park can recover and enforce a no-feeding rule.",[5,-9,7,-5],"Rest time lets the grass grow back and keeps animals wild and safe. Many visitors are disappointed, and the park earns less from visitors."]]),
+      NE("n_dh_road","axe","Widening the Hill Road",
+        "A road-improvement plan in the Deciduous Hills would remove some mature trees to widen a two-lane road and add a turning lane. The trees have the ecosystem service of shading homes and sidewalks, while the wider road could make turning easier for drivers. What should you propose?",
+        "Mature trees give shade, soak up rain, clean the air, and shelter wildlife. A young tree needs many years to provide as much shade and habitat as an old one.",
+        [["Keep the road to retain most trees, even though the turning lane will not be built.",[3,1,6,-4],"The shade and wildlife homes stay, and the street stays cooler. Drivers still wait to turn and traffic stays slower."],
+         ["Remove the trees and build the full turning lane as designed.",[-3,-5,-7,5],"Traffic flows better, which helps businesses and commutes. But the neighborhood loses shade and wildlife habitat, and residents are unhappy about the lost trees."],
+         ["Build a shorter turning lane and replace removed trees with young trees nearby.",[1,2,2,-2],"A compromise gives drivers some help while saving most of the shade. Young trees will take years to grow to the size of the ones removed."]]),
+      NE("n_dh_wind","stormcloud","Windstorm in the Woods",
+        "A windstorm damages trees across about 6 acres of Deciduous Hills woodland. Some fallen wood blocks a trail, while removing all fallen trees would also remove habitat and nutrients from the forest floor. What should you propose?",
+        "Fallen logs are not just waste. They give homes to insects, fungi, and small animals, and as they rot they return nutrients to the soil. Only trees that could fall on people really need to be removed.",
+        [["Clear the trail, remove only hazardous trees, and leave safe fallen wood in the forest.",[3,3,13,-6],"The trail reopens and the forest keeps its habitat and nutrients. It takes careful work to decide which trees are safe to leave."],
+         ["Remove most fallen wood from the site quickly and reopen the full trail network.",[2,4,-4,-2],"Everything looks tidy and visitors can use the whole network again. But the forest loses habitat and the nutrients in that wood."],
+         ["Close the damaged trail area and allow the forest to recover with minimal machinery.",[0,-5,5,-3],"Nature recovers on its own with little disturbance. But part of the trail stays closed, and hikers and trail fans are disappointed."]]),
+      NE("n_dh_vines","vine","Invasive Vines Along the Stream",
+        "A trail survey identifies invasive vines and shrubs along a stream in a Deciduous Hills woodland park. They are spreading into areas with native plants, but removing them requires repeated volunteer or contractor visits. What should you propose?",
+        "Invasive plants grow fast and crowd out native plants that local wildlife depends on. Removing them once is rarely enough. They usually need repeat visits, and replanting natives helps keep them from coming back.",
+        [["Fund staged removal over two years and replant the cleared areas with locally suitable native plants.",[1,2,7,-5],"Slow, steady removal plus native plants rebuilds healthy habitat. It costs money over two years, and results take time to show."],
+         ["Treat the full trail corridor in one season with a contractor and follow label directions for any herbicide.",[-1,1,4,-7],"A single big push clears a lot quickly. It costs more all at once, and any chemicals near a stream must be used carefully so they do not harm other plants and animals."],
+         ["Leave the plants unmanaged and spend the budget on trail repairs instead.",[0,2,-6,4],"Better trails make visitors happy right away. But the vines keep spreading and native plants lose ground a little more each year."]])
+    ]
+  };
+
   const CITIES = {
-    nashville: { name:"Nashville", state:"Tennessee", start:"forest", blurb:"Music City on the Cumberland River, ringed by hardwood hills.",
+    nashville: { name:"Nashville", state:"Tennessee", start:"industrial", noHarbor:true, blurb:"Music City: factories and trucking, the Cumberland River, a growing energy sector, and hardwood hills.",
       t:{ REGION:"Middle Tennessee", CITYPARK:"Centennial Park", landmark:"parthenon" },
       zones:{
-        forest:{ name:"Cumberland Hills", tag:"Oak and hickory hills around Radnor Lake.",
-          t:{ WOODS:"Radnor Lake", RIVER:"the Cumberland River", MEADOW:"the meadow at Bells Bend", DOWNTOWN:"Music Row", VINE:"Kudzu", TREES:"hardwoods" } },
-        swamp:{ name:"Reelfoot Wetlands", tag:"A flooded cypress swamp in far West Tennessee.", skip:["gatorpoaching","waterhyacinth","peatfire"],
-          t:{ BAYOU:"Reelfoot Lake", FOLK:"West Tennessee" } } } },
+        industrial:{ name:"Industrial District", tag:"Factories and trucking routes that employ much of the city.", custom:NASH.industrial, t:{} },
+        coastal:{ name:"The Waterfront", tag:"Cumberland River banks, docks, and new development.", custom:NASH.coastal, t:{} },
+        energy:{ name:"Energy Quarter", tag:"Power, solar projects, and the push to use less electricity.", custom:NASH.energy, t:{} },
+        forest:{ name:"Deciduous Hills", tag:"Oak and hickory hills, parks, and trails.", custom:NASH.forest,
+          t:{ WOODS:"Radnor Lake", RIVER:"the Cumberland River", MEADOW:"the meadow at Bells Bend", DOWNTOWN:"Music Row", VINE:"Kudzu", TREES:"hardwoods" } } } },
     nyc: { name:"New York City", state:"New York", start:"coastal", blurb:"Five boroughs on the Atlantic, with the Hudson Valley woods upstate.",
       t:{ REGION:"the Hudson Valley", CITYPARK:"Central Park", landmark:"empire" },
       zones:{
@@ -2489,7 +2788,7 @@
   };
   const CITY_ORDER = ["nashville","nyc","la","houston","phoenix","miami","honolulu"];
   let CITY = CITIES.nashville;
-  const ZONE_LIST = ["forest","coastal","desert","rainforest","swamp"];
+  const ZONE_LIST = ["forest","coastal","desert","rainforest","swamp","industrial","energy"];
 
   /* ============================================================
      ISOMETRIC CITY ENGINE (canvas) — a zoomed-out SimCity-style
@@ -2505,9 +2804,13 @@
     roadfragmentation:["concrete"], bioprospecting:["wildlife"], flashflood:["flood"], fireants:["pests"], ecotourism:["crowds"],
     bushmeathunting:["wildlife"], wetlanddrain:["drought"], waterhyacinth:["weed"], algaebloom:["algae"], gatorpoaching:["wildlife"],
     peatfire:["fire"], mercuryindustrial:["chem"], mosquitooutbreak:["pests"], illegaldumping:["trash"], leveeweak:["flood"],
+    n_ind_trucks:["smog"], n_ind_boiler:["smog"], n_ind_school:["smog"], n_ind_peak:["smog","drought"],
+    n_wf_erosion:["flood"], n_wf_dock:["oil"], n_wf_outfall:["trash"], n_wf_flood:["flood"],
+    n_en_school:["drought"], n_en_solar:["solar"], n_en_dam:["flood"], n_en_vans:["smog"],
+    n_dh_park:["crowds"], n_dh_road:["concrete"], n_dh_wind:["storm"], n_dh_vines:["vines"],
     sp_marketboom:["crowds"], sp_parkcrowd:["crowds"], sp_schoolrecycle:["trash"], sp_clinicdemand:["crowds"], sp_harborhitchhiker:["pests"]
   };
-  const ZONE_SLOT = { forest:"top", swamp:"right", rainforest:"right", desert:"left", coastal:"bottom" };
+  const ZONE_SLOT = { industrial:"left", energy:"right", forest:"top", swamp:"right", rainforest:"right", desert:"left", coastal:"bottom" };
 
   const Village = (function(){
     const N = 19, C = 9, TW = 64, TH = 38, SLAB = 24;
@@ -2723,7 +3026,23 @@
     function drawDiamond(o){ const [x,y] = ico(o.i,o.j); poly([[x-50,y+8],[x-28,y-6],[x-14,y-24],[x+6,y-30],[x+22,y-22],[x+32,y-8],[x+50,y+8]], "#5a8a4a"); poly([[x+6,y-30],[x+22,y-22],[x+32,y-8],[x+50,y+8],[x+12,y+8]],"rgba(0,40,0,.28)"); poly([[x-14,y-24],[x+6,y-30],[x-4,y-14]],"rgba(255,255,200,.2)"); poly([[x-4,y-28],[x+8,y-30],[x+4,y-26]], "#7d6a4a"); }
     const LMK = { parthenon:drawParthenon, empire:drawEmpire, hollywood:drawHollywood, rocket:drawRocket, camelback:drawCamelback, deco:drawDeco, diamond:drawDiamond };
 
-    const DRAW = { tree:drawTree, cactus:drawCactus, rock:drawRock, mesa:drawMesa, bush:drawBush, flowers:drawFlowers, reeds:drawReeds, stump:drawStump,
+    function drawFactory(o){
+      const ci = o.i, cj = o.j, v = o.v || "plant", y0 = ico(ci,cj);
+      if(v == "tank"){ const x = y0[0], y = y0[1]; shadow(x,y+6,18); ctx.fillStyle = "#c9ccd2"; ctx.fillRect(x-12,y-22,24,24); ell(x,y+2,12,6,"#b3b7be"); ell(x,y-22,12,6,"#e3e5e9"); ctx.fillStyle = "rgba(0,0,0,.14)"; ctx.fillRect(x+3,y-22,9,24); return; }
+      if(v == "sub"){ shadow(y0[0],y0[1]+6,18); isoBox(ci,cj,.32,.32,12,"#8a8f98","#a5aab3"); const x = y0[0], y = y0[1]; ctx.fillStyle = "#4a4f57"; ctx.fillRect(x-1,y-34,2,30); ctx.fillRect(x-9,y-30,18,2); ctx.fillRect(x-7,y-24,14,2); return; }
+      const wh = v == "warehouse", ha = wh ? .65 : .55, hb = wh ? .4 : .45, h = wh ? 16 : 24;
+      shadow(y0[0]+4,y0[1]+8,30);
+      const B = isoBox(ci,cj,ha,hb,h, wh ? "#b9bdc4" : "#a8776a", wh ? "#cfd2d8" : "#c28a7a");
+      windowsOn(B,h-2,3,1,7,false);
+      if(!wh){ [[.28,-.2],[.05,-.28]].forEach(d=>{ const c = ico(ci+d[0],cj+d[1]); ctx.fillStyle = "#7a5a52"; ctx.fillRect(c[0]-3,c[1]-h-20,6,22); ctx.fillStyle = "#e8e8e8"; ctx.fillRect(c[0]-3,c[1]-h-12,6,3); if(!S.gdpLow && !S.night) puff(c[0],c[1]-h-22); }); }
+    }
+    function drawTurbine(o){
+      const [x,y] = ico(o.i,o.j); shadow(x+3,y+3,10); poly([[x-2,y],[x+2,y],[x+1,y-44],[x-1,y-44]],"#e6e8ec");
+      const hx = x, hy = y-45, t = (S.time2 || 0)*1.4 + (o.rnd || 0)*6; ctx.strokeStyle = "#f4f6f8"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      for(let k=0;k<3;k++){ const a = t + k*2.0944; ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(hx+Math.cos(a)*17,hy+Math.sin(a)*17); ctx.stroke(); }
+      ctx.lineCap = "butt"; ell(hx,hy,3,3,"#c9ccd2");
+    }
+    const DRAW = { factory:drawFactory, turbine:drawTurbine, tree:drawTree, cactus:drawCactus, rock:drawRock, mesa:drawMesa, bush:drawBush, flowers:drawFlowers, reeds:drawReeds, stump:drawStump,
       house:drawHouse, tower:drawTower, shop:drawShop, hall:drawTownHall, fountain:drawFountain, lamp:drawLamp, bench:drawBench, sign:drawSign, tent:drawTent,
       cabin:drawCabin, barn:drawBarn, hut:drawHut, adobe:drawAdobe, stilt:drawStilt, deer:drawDeer, cow:drawCow, gator:drawGator, lighthouse:drawLighthouse, pier:drawPier, ferris:drawFerris,
       market:drawMarket, school:drawSchool, clinic:drawClinic, park:drawParkPlot, harbor:drawHarbor };
@@ -2750,8 +3069,10 @@
         } else if(sl == "right"){
           if(z == "swamp"){ const n = vnoise(i*.55,j*.55,seed) * .75 + vnoise(i*1.3,j*1.3,seed+3) * .25; if(n > .42 && i > 10 && j < 8){ t = "swampwater"; wdepth = .4; } else t = "moss"; }
           else if(z == "rainforest"){ t = "jungle"; const rj = 3.5 + 1.6*Math.sin((i-10)*.62); if(Math.abs(j+.5-rj) < .95 && i > 9){ t = "river"; wdepth = .5; } }
+          else if(z == "energy"){ t = "grass"; if(i >= 12 && i <= 16 && j >= 1 && j <= 4) t = "solar"; }
         } else if(sl == "left"){
           if(z == "desert"){ t = v < .08 ? "sand" : "desert"; const d = Math.hypot(i+.5-2.8, j+.5-15.2); if(d < 1.7){ t = "water"; wdepth = .45; } else if(d < 2.6) t = "sand"; }
+          else if(z == "industrial"){ t = v < .22 ? "grass" : (v < .55 ? "cons" : "pave"); }
         } else if(sl == "bottom"){
           if(z == "coastal"){ const w = (i+j) - (25.5 + vnoise(i*.5,j*.5,seed+9)*2.4); if(w >= 1){ t = "sea"; wdepth = Math.min(1, .25 + (w-1)*.11); } else if(w >= -1.2) t = "beach"; else t = "grass"; }
         }
@@ -2811,6 +3132,16 @@
           freeLand(z,20,1.35).forEach(p=> rec.trees.push(addObj("tree",p[0]+jit(),p[1]+jit(),{ v:"jungle", s:.9+R()*.4, z })));
           freeLand(z,3,2.5).forEach(p=> addObj("bush",p[0]+.5,p[1]+.5,{ c:"#2f8a45", f:"#ff7a9a", z }));
           freeLand(z,2,3).forEach(p=> addObj("hut",p[0]+.5,p[1]+.5,{ z }));
+        } else if(z == "industrial"){
+          freeLand(z,2,3.2,(i,j,T)=> T.t != "grass").forEach(p=> addObj("factory",p[0]+.5,p[1]+.5,{ v:"plant", z }));
+          freeLand(z,2,3,(i,j,T)=> T.t != "grass").forEach(p=> addObj("factory",p[0]+.5,p[1]+.5,{ v:"warehouse", z }));
+          freeLand(z,2,2.5,(i,j,T)=> T.t != "grass").forEach(p=> addObj("factory",p[0]+.5,p[1]+.5,{ v:"tank", z }));
+          freeLand(z,5,2,(i,j,T)=> T.t == "grass").forEach(p=> rec.trees.push(addObj("tree",p[0]+jit(),p[1]+jit(),{ v:"oak", s:.8+R()*.3, z })));
+        } else if(z == "energy"){
+          freeLand(z,4,2.6,(i,j,T)=> T.t == "grass").forEach(p=> addObj("turbine",p[0]+.5,p[1]+.5,{ z }));
+          freeLand(z,1,3,(i,j,T)=> T.t == "grass").forEach(p=> addObj("factory",p[0]+.5,p[1]+.5,{ v:"sub", z }));
+          freeLand(z,7,1.6,(i,j,T)=> T.t == "grass").forEach(p=> rec.trees.push(addObj("tree",p[0]+jit(),p[1]+jit(),{ v:"oak", s:.8+R()*.3, z })));
+          freeLand(z,2,2.5,(i,j,T)=> T.t == "grass").forEach(p=> addObj("house",p[0]+.5,p[1]+.5,{ wall:"#f3ead2", roof:"#5a7a9a", ai:R()<.5, z }));
         } else if(z == "coastal"){
           const palms = city != "nyc";
           freeLand(z,palms?7:6,1.6,(i,j,T)=> T.t == "grass" || T.t == "beach").forEach(p=> rec.trees.push(addObj("tree",p[0]+.5,p[1]+.5,{ v:palms?"palm":"oak", s:.95, z })));
@@ -2874,8 +3205,8 @@
       const palette = ["#d9a441","#4a86c9","#c0503f","#8a5ac9","#4a9d5f","#e07a3a","#2f7f8f"], skins = ["#f6d5b5","#e8b98f","#c68e5f","#a0673f","#7a4a2b"];
       for(let k=0;k<n;k++){
         const reg = k < 3 ? "down" : (Object.keys(S.zt).filter(z=> S.zoneState[z] != "locked")[k % Math.max(1,Object.keys(S.zt).filter(z=> S.zoneState[z] != "locked").length)] || "down");
-        const start = pickWalk(reg);
-        S.people.push({ i:start[0]+.5, j:start[1]+.5, ti:start[0]+.5, tj:start[1]+.5, reg, sp:.5+R()*.35, wait:R()*3, c:palette[k%palette.length], skin:skins[Math.floor(R()*skins.length)], mood:0, ph:R()*6, emote:null, em:0 });
+        const start = randSpot(reg) || randSpot("down") || [9.5, 8.2];
+        S.people.push({ i:start[0], j:start[1], ti:start[0], tj:start[1], reg, sp:.5+R()*.35, wait:R()*3, c:palette[k%palette.length], skin:skins[Math.floor(R()*skins.length)], mood:0, ph:R()*6, emote:null, em:0 });
       }
       S.mayor = { i:9.5, j:10.9 };
     }
@@ -2884,7 +3215,30 @@
       if(reg == "down" || !S.zt[reg]){ const c = [[8,8],[8,10],[10,8],[10,10],[8,9],[10,9],[9,8],[9,10],[6,9],[12,9],[9,6],[9,12]]; return c[Math.floor(R()*c.length)]; }
       const l = S.zt[reg].land.filter(p=> walkType(S.tiles[p[0]][p[1]].t)); return l[Math.floor(R()*l.length)] || [9,9];
     }
-    function walkOK(i,j){ const a = Math.floor(i), b = Math.floor(j); if(a<0||b<0||a>=N||b>=N) return false; return walkType(S.tiles[a][b].t); }
+    // Footprints (half-width in tiles) that pedestrians must stay out of, so nobody walks through buildings.
+    const FOOT = { factory:[.62,.5], turbine:[.2,.2], house:[.36,.36], cabin:[.36,.36], barn:[.5,.42], hut:[.42,.42], adobe:[.4,.4], stilt:[.45,.4], tower:[.38,.38], shop:[.42,.4], hall:[.7,.55],
+      fountain:[.5,.5], market:[.75,.6], school:[.62,.42], clinic:[.58,.44], tree:[.2,.2], cactus:[.2,.2], rock:[.3,.3], mesa:[.45,.4], tent:[.3,.3],
+      lighthouse:[.3,.3], ferris:[.5,.5], lamp:[.12,.12], bench:[.32,.14], sign:[.5,.2], bush:[.22,.22], lm:[.85,.65], item:[.4,.4] };
+    function rebuildBlk(){
+      S.blk = [{ i:9.5, j:10.9, a:.2, b:.2 }];
+      S.objs.forEach(o=>{ if(o.gone || o.low) return; const f = FOOT[o.k]; if(!f) return; let a = f[0], b = f[1]; if(o.k == "lm" && (o.fn == "rocket" || o.fn == "empire" || o.fn == "deco")){ a = .5; b = .5; }
+        if(o.k == "tower" || o.k == "shop" || o.k == "house") { a = Math.max(a, o.a || 0); b = Math.max(b, o.b || 0); }
+        S.blk.push({ i:o.i, j:o.j, a, b }); });
+    }
+    const PAD = .1; // body radius
+    function walkOK(i,j){ const a = Math.floor(i), b = Math.floor(j); if(a<0||b<0||a>=N||b>=N) return false; const t = S.tiles[a][b].t; if(!walkType(t) || t == "road") return false;
+      const B = S.blk || []; for(let k=0;k<B.length;k++){ const o = B[k]; if(Math.abs(i-o.i) < o.a + PAD && Math.abs(j-o.j) < o.b + PAD) return false; } return true; }
+    // a random spot a pedestrian can stand on, inside the given region
+    function randSpot(reg){
+      const R = S.R;
+      for(let n=0;n<40;n++){
+        let i, j;
+        if(reg == "down" || !S.zt[reg]){ i = 8.1 + R()*2.8; j = 8.1 + R()*2.8; }
+        else { const l = S.zt[reg].land; if(!l.length) break; const q = l[Math.floor(R()*l.length)]; i = q[0] + .15 + R()*.7; j = q[1] + .15 + R()*.7; }
+        if(walkOK(i,j)) return [i,j];
+      }
+      return null;
+    }
 
     const ITEM_DRAW = {
       birdbox(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+1,8); ctx.fillStyle = "#6b4a2b"; ctx.fillRect(x-1.2,y-24,2.4,24); ctx.fillStyle = "#c9a064"; ctx.fillRect(x-6,y-34,12,10); poly([[x-8,y-34],[x+8,y-34],[x,y-42]], "#a8442f"); ell(x,y-29,2.2,2.2,"#2b1d14"); },
@@ -2920,7 +3274,7 @@
     function setItems(ids, popId){
       placeItems({ items:ids });
       if(popId){ const o = S.objs.find(q=> q.k == "item" && q.id == popId); if(o) S.pops.push({ i:o.i, j:o.j, text:"NEW!", col:"#ffe27a", t0:S.time2, life:2.6 }); }
-      S.forceDraw = true;
+      rebuildBlk(); S.forceDraw = true;
     }
     
     DRAW.lm = o=> LMK[o.fn](o);
@@ -3064,18 +3418,24 @@
 
     /* ---------- people, cars, boats, birds ---------- */
     function newTarget(p){
-      const R = S.R;
-      if(p.reg == "down"){ const c = [[8.5,8.5],[8.5,10.5],[10.5,8.5],[10.5,10.5],[9.5,10.9],[8.5,9.5],[10.7,9.5],[9.5,7.5],[9.5,11.5],[6.5,9.5],[12.5,9.5],[9.5,6.5],[9.5,12.5],[7.5,9.5],[11.5,9.5]]; const q = c[Math.floor(R()*c.length)]; p.ti = q[0]+(R()-.5)*.5; p.tj = q[1]+(R()-.5)*.5; return; }
-      const rec = S.zt[p.reg]; if(!rec){ p.reg = "down"; return newTarget(p); }
-      const near = rec.land.filter(q=> Math.hypot(q[0]+.5-p.i,q[1]+.5-p.j) < 3.2 && walkType(S.tiles[q[0]][q[1]].t)); const q = near.length ? near[Math.floor(R()*near.length)] : rec.land[Math.floor(R()*rec.land.length)];
-      if(!q){ p.reg = "down"; return newTarget(p); } p.ti = q[0]+.2+R()*.6; p.tj = q[1]+.2+R()*.6;
+      let q = null;
+      for(let n=0;n<14 && !q;n++){
+        const c = randSpot(p.reg); if(!c) break;
+        if(p.reg == "down" || Math.hypot(c[0]-p.i, c[1]-p.j) < 3.4) q = c;
+      }
+      if(!q){ p.ti = p.i; p.tj = p.j; return; }
+      p.ti = q[0]; p.tj = q[1];
     }
     function updPeople(dt){
       S.people.forEach(p=>{ if(p.em > 0) p.em -= dt; if(p.wait > 0){ p.wait -= dt; return; }
+        if(!walkOK(p.i,p.j)){ const c = randSpot(p.reg) || randSpot("down"); if(c){ p.i = c[0]; p.j = c[1]; p.ti = c[0]; p.tj = c[1]; } return; }
         const dx = p.ti-p.i, dy = p.tj-p.j, d = Math.hypot(dx,dy);
         if(d < .08){ p.wait = .6 + S.R()*3; newTarget(p); return; }
         const sp = p.sp*dt*(S.stats.happiness < 35 ? .7 : 1)*(p.crowd?1.3:1), ni = p.i+dx/d*sp, nj = p.j+dy/d*sp;
-        if(walkOK(ni,nj)){ p.i = ni; p.j = nj; p.dir = dx > dy ? 1 : -1; } else { p.wait = .3; newTarget(p); } });
+        if(walkOK(ni,nj)){ p.i = ni; p.j = nj; p.dir = dx > dy ? 1 : -1; }
+        else if(walkOK(ni,p.j)){ p.i = ni; }
+        else if(walkOK(p.i,nj)){ p.j = nj; }
+        else { p.wait = .3 + S.R()*.6; newTarget(p); } });
     }
     function roadExtent(axis){ // contiguous road tiles outward from the centre along avenue
       let a = C, b = C; const get = (k)=> axis == "i" ? S.tiles[k][C] : S.tiles[C][k];
@@ -3083,9 +3443,9 @@
     function setupCars(){
       S.cars = []; const R = S.R, cols = ["#d0503f","#4a86c9","#f2c13c","#4a9d5f","#e8e8e8","#8a5ac9"];
       const ex = roadExtent("i"), ey = roadExtent("j");
-      S.routes = [ [[6.5,6.5],[12.5,6.5],[12.5,12.5],[6.5,12.5],[6.5,6.5]], [[ex[0],9.5],[ex[1],9.5]], [[9.5,ey[0]],[9.5,ey[1]]] ];
+      S.routes = [ [[6.5,6.5],[12.5,6.5],[12.5,12.5],[6.5,12.5],[6.5,6.5]], [[ex[0],9.5],[7.55,9.5]], [[11.45,9.5],[ex[1],9.5]], [[9.5,ey[0]],[9.5,7.55]], [[9.5,11.45],[9.5,ey[1]]] ];
       S.routes.forEach((r,ri)=>{ let L = 0; r.segL = []; for(let k=1;k<r.length;k++){ const d = Math.hypot(r[k][0]-r[k-1][0], r[k][1]-r[k-1][1]); r.segL.push(d); L += d; } r.L = L; });
-      for(let k=0;k<6;k++){ S.cars.push({ route:k < 3 ? 0 : 1 + (k%2), d:R()*20, sp:.9+R()*.5, c:cols[k%cols.length], off:(k%2 ? .18 : -.18), amb:false }); }
+      for(let k=0;k<8;k++){ S.cars.push({ route:k < 3 ? 0 : 1 + ((k-3)%4), d:R()*20, sp:.9+R()*.5, c:cols[k%cols.length], off:(k%2 ? .18 : -.18), amb:false }); }
     }
     function carPos(c){ const r = S.routes[c.route]; let d = c.d; if(c.route == 0){ d = d % r.L; } else { const tot = r.L*2; d = d % tot; if(d > r.L) d = tot - d; }
       let k = 0; while(k < r.segL.length-1 && d > r.segL[k]){ d -= r.segL[k]; k++; } const a = r[k], b = r[k+1], f = Math.min(1,d/r.segL[k]); const x = a[0]+(b[0]-a[0])*f, y = a[1]+(b[1]-a[1])*f; const alongI = Math.abs(b[0]-a[0]) > Math.abs(b[1]-a[1]);
@@ -3212,7 +3572,7 @@
     function syncCrowds(list){
       const want = {}; list.forEach(h=>{ if(h.type == "crowds" && zoneOK(h)) want[h.zone] = [0,6,12,20][h.I]; });
       S.people = S.people.filter(p=> !p.crowd || (want[p.reg] && S.people.filter(q=> q.crowd && q.reg == p.reg).indexOf(p) < want[p.reg]));
-      Object.keys(want).forEach(z=>{ let have = S.people.filter(p=> p.crowd && p.reg == z).length; while(have < want[z]){ const s = pickWalk(z); S.people.push({ i:s[0]+.5, j:s[1]+.5, ti:s[0]+.5, tj:s[1]+.5, reg:z, sp:.6+S.R()*.4, wait:0, c:["#e05a3a","#f2c13c","#4a9ac9","#7fca62","#c79bff"][have%5], skin:"#e8b98f", mood:1, ph:S.R()*6, crowd:true, em:0 }); have++; } });
+      Object.keys(want).forEach(z=>{ let have = S.people.filter(p=> p.crowd && p.reg == z).length; while(have < want[z]){ const s = randSpot(z) || randSpot("down"); S.people.push({ i:s[0], j:s[1], ti:s[0], tj:s[1], reg:z, sp:.6+S.R()*.4, wait:0, c:["#e05a3a","#f2c13c","#4a9ac9","#7fca62","#c79bff"][have%5], skin:"#e8b98f", mood:1, ph:S.R()*6, crowd:true, em:0 }); have++; } });
     }
 
     /* ---------- public API ---------- */
@@ -3235,7 +3595,7 @@
       S.flag = opts.flagColor || "#4a9d5f"; S.coral = false; S.boats = []; S.birds = []; S.pops = []; S.speech = null; S.objs = []; S.piers = [];
       cv = document.getElementById("city-canvas"); ctx = cv.getContext("2d");
       S.zoneInfo = {}; Object.keys(opts.zones).forEach(z=>{ const zi = S.cityRec.zones[z]; S.zoneInfo[z] = { name: zi ? zi.name : z }; });
-      genWorld(opts); populate(opts); spawnPeople(); setupCars();
+      genWorld(opts); populate(opts); rebuildBlk(); spawnPeople(); setupCars();
       for(let k=0;k<5;k++) S.birds.push({ x:-700+k*300, y:-40+k*38, sp:.55+k*.12, i:k, c:"#3a3a3a" });
       const a = (typeof av !== "undefined") ? av : { skin:1, hair:0, shirt:0, name:"Mayor" }, A = (typeof AV !== "undefined") ? AV : { skin:["#e8b98f"], hair:["#2b1d14"], shirt:["#4a9d5f"] };
       S.mayorSkin = A.skin[a.skin] || "#e8b98f"; S.mayorHair = A.hair[a.hair] || "#2b1d14"; S.mayorCol = A.shirt[a.shirt] || "#4a9d5f"; S.mayorName = opts.mayorName || a.name || "Mayor";
@@ -3250,7 +3610,7 @@
         if(key == "harbor"){ const p = S.piers && S.piers[0]; if(!p || !S.zt.coastal) return; tile = [p[0]-1,p[1]-1]; if(!S.tiles[tile[0]] || S.tiles[tile[0]][tile[1]] == undefined) return; const o = { k:"harbor", i:tile[0]+.5, j:tile[1]+.5, z:"coastal", rnd:.5, seed:3, bld:true }; S.objs.push(o); if(key == popKey) harborPop(o); return; }
         const b = BUILD_SPOT[key]; if(!b) return; const s = S.slots.find(q=> q.p[0] == b[0] && q.p[1] == b[1]); if(s && s.obj) s.obj.gone = true;
         const o = { k:key, i:b[0]+.5, j:b[1]+.5, rnd:.5, seed:3, bld:true }; S.objs.push(o); if(key == popKey) harborPop(o); });
-      S.forceDraw = true;
+      rebuildBlk(); S.forceDraw = true;
     }
     function harborPop(o){ S.pops.push({ i:o.i, j:o.j, text:"NEW!", col:"#ffe27a", t0:S.time2, life:2.4 }); }
     function applyStats(st, first){
@@ -3295,7 +3655,7 @@
      GAME FLOW (shared by Quick Play and Campaign)
      choose -> predict -> outcome. Insight = thinking points.
   ============================================================ */
-  const CAMPAIGN_POS = { desert:[0,20], rainforest:[20,38], forest:[38,62], swamp:[62,80], coastal:[80,100] };
+  const CAMPAIGN_POS = { industrial:[0,15], energy:[15,30], desert:[0,20], rainforest:[20,38], forest:[38,62], swamp:[62,80], coastal:[80,100] };
   function G(){ return activeMode === "campaign" ? campaign : state; }
   function evText(t){ return activeMode === "campaign" ? fillTownName(t) : t; }
   function hazardsFor(ev){ return EVENT_HAZ[ev.id] || []; }
@@ -3327,7 +3687,7 @@
     if(el && g) el.textContent = g.insight || 0;
   }
 
-  function classroomActive(){ return activeMode === "quick" && window.EcoClassroom && window.EcoClassroom.isStudentJoined(); }
+  function classroomActive(){ return !!(activeMode === "quick" && state && state.challenge && state.challenge.cls && window.EcoClassroom && window.EcoClassroom.isStudentJoined()); }
 
 function setupClassroomStep(){
   const g = G(), cls = classroomActive();
@@ -3336,14 +3696,15 @@ function setupClassroomStep(){
   let sb = document.getElementById("btn-idea-submit");
   if(!sb){
     sb = document.createElement("button"); sb.id = "btn-idea-submit"; sb.className = "btn primary";
-    sb.textContent = "Submit my idea ▶"; sb.style.marginTop = "6px";
+    sb.textContent = "Submit my idea"; sb.style.marginTop = "6px";
     sb.addEventListener("click", classroomSubmitIdea);
     document.getElementById("idea-box").appendChild(sb);
   }
   sb.style.display = cls ? "" : "none";
+  document.getElementById("idea-box").style.display = cls ? "" : "none";
   document.querySelector(".dlg-right").style.display = cls ? "none" : "";
   idea.disabled = false;
-  document.querySelector("#idea-box label").innerHTML = "💭 What would YOU do? <small>(" + (cls ? "required" : "optional") + ")</small>";
+  document.querySelector("#idea-box label").innerHTML = "What would YOU do? <small>(" + (cls ? "required" : "optional") + ")</small>";
   idea.placeholder = cls ? "Write your own plan first. You'll see the options after." : "Type your own plan, then pick the closest option →";
   document.querySelector(".dlg-hint").textContent = "PICK THE CLOSEST OPTION";
   document.querySelector(".predict-sub").firstChild.textContent = cls ? "Your idea: " : "You chose: ";
@@ -3363,7 +3724,7 @@ function classroomSubmitIdea(){
     document.getElementById("idea-input").disabled = true;
     document.getElementById("btn-idea-submit").style.display = "none";
     document.querySelector(".dlg-right").style.display = "";
-    document.querySelector(".dlg-hint").textContent = "IDEA SAVED ✓ NOW PICK THE CLOSEST OPTION";
+    document.querySelector(".dlg-hint").textContent = "IDEA SAVED. NOW PICK THE CLOSEST OPTION";
     setView("choice");
   };
 }
@@ -3408,7 +3769,7 @@ function classroomSubmitIdea(){
           const idx = ev.choices.length + i;
           const btn = document.createElement("button");
           btn.className = "btn";
-          btn.textContent = "💡 " + choice.label;
+          btn.textContent = "" + choice.label;
           btn.addEventListener("click", ()=> chooseOption(idx));
           list.appendChild(btn);
         });
@@ -3475,7 +3836,13 @@ function classroomSubmitIdea(){
     g.insight += gained;
 
     g.newItems = gained > 0 ? bankInsight(gained) : [];
-    if(g.newItems.length) Village.setItems(unlockedItemIds(), g.newItems[0].id);
+    const boostTotal = {};
+    if(g.newItems.length){
+      Village.setItems(unlockedItemIds(), g.newItems[0].id);
+      g.newItems.forEach(it=>{ const b = ITEM_BOOST[it.id] || {}; Object.keys(b).forEach(k=>{ boostTotal[k] = (boostTotal[k] || 0) + b[k]; }); });
+      Object.keys(boostTotal).forEach(k=>{ g.stats[k] = clamp(g.stats[k] + boostTotal[k]); });
+    }
+    g.lastBoost = boostTotal;
 
     const rec = {
       eventTitle: evText(ev.title), sprite: ev.sprite, spritePalette: ev.spritePalette || {},
@@ -3491,6 +3858,7 @@ function classroomSubmitIdea(){
 
     updateStatsUI();
     updateInsightHud();
+    if(g.newItems.length) showUnlock(g.newItems, boostTotal);
     Village.react(deltas);
     HZ.commit(hazardsFor(ev), choice.effects.environment || 0, ev._zone || g.biomeKey);
     showOutcomeNew(choice, deltas, grades, pred, gained, ideaWords);
@@ -3525,7 +3893,7 @@ function classroomSubmitIdea(){
     if(ideaWords >= 3) bits.push("shared your own idea");
     line.style.display = "";
     line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact and sharing your own idea earns Insight ★")
-      + (g.newItems && g.newItems.length ? "  🔓 Unlocked: " + g.newItems.map(i=> i.name + " (" + ZONE_WORD[i.zone] + " villages)").join(", ") + "!" : "");
+      + (g.newItems && g.newItems.length ? " Unlocked: " + g.newItems.map(i=> i.name + " (" + ZONE_WORD[i.zone] + " villages)").join(", ") + "! Your status bars got a boost: " + boostText(g.lastBoost || {}) + "." : "");
 
     renderFactText(document.getElementById("outcome-fact-text"), choice.fact);
     setView("outcome");
@@ -3576,20 +3944,124 @@ function classroomSubmitIdea(){
       const zi = CITY.zones[z];
       if(!zi){ BIOMES[z].events = []; return; }
       const skip = zi.skip || [];
-      BIOMES[z].events = EV_ORIG[z].filter(e=> skip.indexOf(e.id) < 0).map(e=> cloneEvent(e, z));
+      BIOMES[z].events = zi.custom ? zi.custom.map(e=> cloneEvent(e, z)) : EV_ORIG[z].filter(e=> skip.indexOf(e.id) < 0).map(e=> cloneEvent(e, z));
       BIOMES[z].name = zi.name; BIOMES[z].tagline = zi.tag; BIOMES[z].place = CITY.name + ", " + CITY.state;
     });
-    Object.keys(SP_ORIG).forEach(k=>{ const se = SP_ORIG[k], z = (k === "harbor") ? "coastal" : CITY.start; const c = cloneEvent(se, z); c.zone = z; SPECIAL_EVENTS[k] = c; });
+    Object.keys(SP_ORIG).forEach(k=>{ if(k === "harbor" && CITY.noHarbor){ delete SPECIAL_EVENTS[k]; return; } const se = SP_ORIG[k], z = (k === "harbor") ? "coastal" : CITY.start; const c = cloneEvent(se, z); c.zone = z; SPECIAL_EVENTS[k] = c; });
     town.name = CITY.name;
   }
   function cityBanner(id){
-    const c = CITIES[id], zs = Object.keys(c.zones), col = { forest:"#5a9a4a", coastal:"#4a9ac9", desert:"#e0b878", rainforest:"#2f8a45", swamp:"#6a8a55" };
-    let svg = '<svg viewBox="0 0 250 118" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8f1"/><stop offset="1" stop-color="#f1faf0"/></linearGradient></defs><rect width="250" height="118" fill="url(#sk' + id + ')"/><circle cx="212" cy="24" r="13" fill="#fff1a8"/>';
-    const w = 250 / zs.length; zs.forEach((z,k)=>{ svg += '<rect x="' + (k*w) + '" y="82" width="' + (w+1) + '" height="36" fill="' + col[z] + '"/>'; });
-    svg += '<rect x="0" y="108" width="250" height="10" fill="rgba(0,0,0,.14)"/>';
-    let seed = 0; for(let i=0;i<id.length;i++) seed += id.charCodeAt(i);
-    for(let k=0;k<9;k++){ const h = 22 + ((seed*(k+3)*7) % 46), x = 62 + k*14; svg += '<rect x="' + x + '" y="' + (82-h) + '" width="11" height="' + h + '" fill="' + (k%2 ? "#9fb2c7" : "#8aa0b8") + '"/><rect x="' + (x+7) + '" y="' + (82-h) + '" width="4" height="' + h + '" fill="rgba(0,0,0,.18)"/>'; for(let r=0;r<h/9-1;r++) svg += '<rect x="' + (x+2) + '" y="' + (82-h+5+r*9) + '" width="3" height="3" fill="#eaf6fb"/>'; }
-    svg += '</svg>'; return svg;
+    const R = (x,y,w,h,f,x2)=> '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>';
+    const P = (pts,f)=> '<polygon points="' + pts + '" fill="' + f + '"/>';
+    // block building with a darker right edge and a grid of lit windows
+    function B(x,top,w,base,fill,dark,win,cols,rows){
+      let s = R(x,top,w,base-top,fill) + R(x+w-Math.max(2,Math.round(w*.2)),top,Math.max(2,Math.round(w*.2)),base-top,dark);
+      if(win){ cols = cols || Math.max(1,Math.floor((w-3)/4)); rows = rows || Math.floor((base-top-4)/5);
+        for(let c=0;c<cols;c++) for(let r=0;r<rows;r++) if((c*7+r*3+x)%5 != 0) s += R(x+2+c*4,top+3+r*5,2,2,win); }
+      return s;
+    }
+    const palm = (x,base,h,sc)=>{ sc = sc || 1; const tx = x, ty = base - h; let s = R(x-1,ty,2,h,"#6b4a30");
+      [[-9,-2],[-7,2],[8,-2],[6,2],[-3,-6],[3,-6]].forEach(a=>{ s += P((tx)+","+(ty+1)+" "+(tx+a[0]*sc)+","+(ty+a[1]*sc-1)+" "+(tx+a[0]*sc*.8)+","+(ty+a[1]*sc+3), "#2f8a45"); }); return s; };
+    const cactus = (x,base,h)=> R(x-2,base-h,4,h,"#3f8a45") + R(x-7,base-h*.65,3,h*.35,"#3f8a45") + R(x-7,base-h*.65,5,3,"#3f8a45") + R(x+4,base-h*.78,3,h*.38,"#3f8a45") + R(x+2,base-h*.78,5,3,"#3f8a45");
+    const note = (x,y,c)=> '<circle cx="' + x + '" cy="' + y + '" r="3" fill="' + c + '"/>' + R(x+2,y-12,1.6,12,c) + P((x+3.6)+","+(y-12)+" "+(x+9)+","+(y-7)+" "+(x+3.6)+","+(y-8),c);
+    const sky = (a,b)=> '<defs><linearGradient id="sk' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs><rect width="250" height="118" fill="url(#sk' + id + ')"/>';
+    let o = "";
+    if(id === "nashville"){
+      o += sky("#8fd0ee","#fde7b8");
+      o += '<circle cx="205" cy="30" r="13" fill="#fff3b0"/>';
+      o += P("0,86 30,70 62,80 96,66 130,78 170,68 210,80 250,70 250,100 0,100","#7fae6a");           // wooded hills
+      o += note(28,34,"#ffffff") + note(62,22,"#fff6d6") + note(222,60,"#ffffff");
+      o += B(46,56,14,92,"#8aa0b8","#6f86a0","#dfeaf5") + B(60,64,12,92,"#9fb2c7","#8196ae","#e8f0f8");
+      o += B(76,46,18,92,"#7d93ae","#647a96","#dfeaf5") + R(80,40,10,6,"#7d93ae");                                      // Pinnacle
+      o += P("96,92 96,36 118,36 118,92","#6f86a0") + P("96,92 96,36 112,36 112,92","#8196ae");                       // AT&T "Batman" building
+      o += P("97,36 99,16 102,36","#7d93ae") + P("112,36 115,16 117,36","#7d93ae") + P("105,40 107,24 109,40","#7d93ae") + R(100,40,2,2,"#dfeaf5");
+      for(let r=0;r<10;r++) for(let c=0;c<4;c++) if((c+r)%3) o += R(99+c*5,43+r*5,2,2,"#e8f0f8");
+      o += B(120,58,16,92,"#9fb2c7","#8196ae","#e8f0f8") + B(136,50,14,92,"#8aa0b8","#6f86a0","#dfeaf5") + B(150,66,18,92,"#a9bad0","#8d9fb6","#eef4fa") + B(168,72,14,92,"#8aa0b8","#6f86a0","#dfeaf5");
+      o += R(0,92,250,26,"#3f8fc0") + R(0,92,250,3,"#2f6f9a");                                                              // Cumberland River
+      o += '<path d="M150 92 Q175 66 200 92" stroke="#4a3626" stroke-width="2.4" fill="none"/><path d="M150 92 Q175 66 200 92" stroke="#e8d9b0" stroke-width=".8" fill="none"/>'; // pedestrian bridge
+      for(let k=0;k<6;k++) o += R(156+k*7,80-Math.sin(k/5*3.14)*0+(k%2?0:0)+Math.abs(k-2.5)*3.2,1,10,"#4a3626");
+      o += R(0,92,250,2,"#4a3626");
+    } else if(id === "nyc"){
+      o += sky("#a9d6ef","#f3f0e0");
+      o += B(8,58,18,92,"#8fa4ba","#74899f","#dfeaf5") + B(26,70,14,92,"#a2b4c8","#8798ad","#eef4fa") + B(44,48,16,92,"#7d93ae","#647a96","#dfeaf5");
+      o += P("62,92 62,40 90,40 90,92","#8d9fb6") + R(62,40,6,52,"#7387a2");
+      o += P("66,40 76,6 86,40","#c9d3de") + R(75,0,2,8,"#c9d3de") + R(70,34,12,6,"#b6c2d0") + R(72,28,8,6,"#c9d3de");     // Chrysler crown
+      for(let r=0;r<9;r++) for(let c=0;c<5;c++) if((c+r)%3) o += R(64+c*5,48+r*5,2,2,"#f3f7fb");
+      o += B(92,60,14,92,"#a2b4c8","#8798ad","#eef4fa");
+      o += R(108,52,26,40,"#9db0c6") + R(112,40,18,12,"#9db0c6") + R(116,28,10,12,"#a9bad0") + R(119,18,4,10,"#b6c2d0") + R(121,2,1.6,16,"#b6c2d0");  // Empire State
+      o += R(130,52,4,40,"#7f93ab") + R(126,40,4,12,"#7f93ab");
+      for(let r=0;r<7;r++) for(let c=0;c<5;c++) if((c+r)%3) o += R(110+c*5,56+r*5,2,2,"#f3f7fb");
+      o += B(136,64,14,92,"#8fa4ba","#74899f","#dfeaf5");
+      o += P("152,92 152,30 168,30 168,92","#a9bad0") + P("160,30 160,4 164,30","#c9d3de") + R(161,0,1.5,10,"#c9d3de");  // One WTC
+      o += P("152,92 152,30 158,30 158,92","#c3d0de");
+      o += B(170,58,14,92,"#7d93ae","#647a96","#dfeaf5") + B(184,70,16,92,"#a2b4c8","#8798ad","#eef4fa") + B(200,54,14,92,"#8fa4ba","#74899f","#dfeaf5") + B(214,66,18,92,"#7d93ae","#647a96","#dfeaf5");
+      o += R(180,60,4,4,"#6b4a30") + R(18,56,4,4,"#6b4a30");                                                              // rooftop water tanks
+      o += R(0,92,250,26,"#4a86b8") + R(0,92,250,3,"#356a96");
+    } else if(id === "la"){
+      o += sky("#6fb6e0","#ffd3a1");
+      o += '<circle cx="40" cy="40" r="12" fill="#fff0b8"/>';
+      o += P("0,82 24,52 52,66 84,40 118,64 150,48 186,66 220,50 250,64 250,96 0,96","#a58bb8");                            // San Gabriel mountains
+      o += P("0,90 40,70 90,80 140,72 190,82 250,72 250,96 0,96","#7a9a5c");
+      const hw = "HOLLYWOOD"; for(let k=0;k<hw.length;k++) o += R(172+k*5,64,3,5,"#ffffff");                               // Hollywood sign
+      o += B(70,54,14,92,"#9db0c6","#8798ad","#eef4fa") + B(84,62,12,92,"#a9bad0","#8d9fb6","#eef4fa");
+      o += R(98,34,16,58,"#8fa4ba") + R(112,34,4,58,"#74899f") + P("98,34 106,26 114,34","#a9bad0") + R(104,20,3,6,"#c9d3de");     // US Bank Tower
+      for(let r=0;r<10;r++) for(let c=0;c<3;c++) if((c+r)%3) o += R(100+c*4,38+r*5,2,2,"#f3f7fb");
+      o += B(118,48,14,92,"#a2b4c8","#8798ad","#eef4fa") + R(120,44,10,4,"#a2b4c8");
+      o += B(132,58,16,92,"#8fa4ba","#74899f","#dfeaf5") + B(148,66,12,92,"#9db0c6","#8798ad","#eef4fa");
+      o += R(0,92,250,26,"#4a7a5a") + R(0,92,250,4,"#7a6a52");
+      o += palm(20,96,50,1.1) + palm(36,98,40,1) + palm(206,96,52,1.1) + palm(224,98,42,1);
+    } else if(id === "houston"){
+      o += sky("#8fd0ee","#e8f3e0");
+      o += B(14,70,16,92,"#9db0c6","#8798ad","#eef4fa") + B(30,76,14,92,"#a9bad0","#8d9fb6","#eef4fa");
+      o += R(60,26,20,66,"#8fa4ba") + R(76,26,4,66,"#74899f");                                                          // JPMorgan Chase Tower
+      for(let r=0;r<12;r++) for(let c=0;c<4;c++) if((c+r)%3) o += R(62+c*4,30+r*5,2,2,"#f3f7fb");
+      o += R(84,50,20,42,"#a2b4c8") + P("84,50 88,38 92,50","#a2b4c8") + P("92,50 96,34 100,50","#b6c2d0") + P("98,50 102,40 104,50","#a2b4c8");  // Wells Fargo peaks
+      o += R(100,50,4,42,"#8798ad");
+      for(let r=0;r<7;r++) for(let c=0;c<4;c++) if((c+r)%3) o += R(86+c*4,54+r*5,2,2,"#f3f7fb");
+      o += R(108,38,22,54,"#7d93ae") + R(126,38,4,54,"#647a96") + P("108,38 119,22 130,38","#8fa4ba") + R(118,14,2,10,"#8fa4ba");     // Bank of America (gabled)
+      for(let r=0;r<9;r++) for(let c=0;c<4;c++) if((c+r)%3) o += R(111+c*4,42+r*5,2,2,"#dfeaf5");
+      o += B(134,60,14,92,"#a9bad0","#8d9fb6","#eef4fa") + B(148,52,16,92,"#8fa4ba","#74899f","#dfeaf5") + B(164,68,14,92,"#9db0c6","#8798ad","#eef4fa");
+      o += R(196,44,7,48,"#f4f4f4") + P("196,44 199.5,28 203,44","#f4f4f4") + R(196,60,7,4,"#2b2b2b") + R(193,84,4,8,"#d6d6d6") + R(203,84,4,8,"#d6d6d6") + R(196,16,0,0,"#fff"); // rocket
+      o += P("199.5,28 199.5,22 201,28","#c0503f");
+      o += R(0,92,250,26,"#5a9a4a") + R(0,92,250,3,"#3f7a38") + R(0,104,250,6,"#4a86b8");
+      o += R(222,76,2,16,"#5a4a3a") + R(216,76,14,2,"#5a4a3a") + R(224,80,5,2,"#5a4a3a");
+    } else if(id === "phoenix"){
+      o += sky("#f9c57b","#ffe7b8");
+      o += '<circle cx="48" cy="36" r="16" fill="#fff0a0"/>';
+      o += P("60,96 82,70 104,52 120,44 136,56 146,50 162,62 190,96","#b86a3a") + P("118,44 128,40 140,54 126,56","#a85a30");   // Camelback Mountain
+      o += P("0,96 30,84 66,90 100,80 140,92 200,82 250,92 250,100 0,100","#d9a066");
+      o += B(18,66,12,92,"#a98f7a","#8f7765","#fde7c8") + B(30,74,12,92,"#bda38e","#a38b78","#fde7c8") + B(184,60,14,92,"#a98f7a","#8f7765","#fde7c8") + B(198,70,12,92,"#bda38e","#a38b78","#fde7c8") + B(210,62,14,92,"#a98f7a","#8f7765","#fde7c8");
+      o += R(0,92,250,26,"#e0b070") + R(0,92,250,3,"#c8964e");
+      o += cactus(72,104,34) + cactus(150,106,28) + cactus(232,104,36) + cactus(12,106,24);
+    } else if(id === "miami"){
+      o += sky("#ffb07a","#ffe0c0");
+      o += '<circle cx="190" cy="52" r="15" fill="#fff0b0"/>';
+      o += B(10,58,16,92,"#f2a6b8","#d98aa0","#fff2f4") + B(26,66,14,92,"#9fe0d6","#7fc8bd","#f0fffc");
+      o += R(44,72,30,20,"#ffd9a0") + R(44,72,30,3,"#fff2d0") + R(50,66,18,6,"#f2a6b8") + R(56,60,6,6,"#9fe0d6");                 // art deco hotel
+      o += R(78,36,14,56,"#e8f0f8") + R(88,36,4,56,"#c4d2e0") + P("78,36 85,24 92,36","#e8f0f8");
+      o += R(96,48,16,44,"#9fe0d6") + R(108,48,4,44,"#7fc8bd") + R(96,46,16,3,"#fff2f4");
+      o += R(116,28,12,64,"#f2a6b8") + R(124,28,4,64,"#d98aa0") + R(120,18,4,10,"#f2a6b8");
+      o += R(132,56,28,36,"#ffd9a0") + R(132,56,28,3,"#fff2d0") + R(138,50,16,6,"#9fe0d6") + R(144,44,4,6,"#f2a6b8");
+      o += B(164,44,14,92,"#9fe0d6","#7fc8bd","#f0fffc") + B(178,60,12,92,"#f2a6b8","#d98aa0","#fff2f4");
+      for(let r=0;r<10;r++) for(let c=0;c<3;c++) if((c+r)%3) o += R(80+c*3,40+r*5,1.6,2,"#9fb2c7");
+      o += R(0,92,250,26,"#3fb0c8") + R(0,92,250,3,"#2f90a8");
+      for(let k=0;k<7;k++) o += R(10+k*36,100+(k%2)*5,16,2,"#bff0f4");
+      o += R(0,86,250,6,"#f4e5b4") + palm(22,92,44,1.1) + palm(238,92,40,1) + palm(210,92,34,.9);
+      o += P("152,100 170,100 164,90 156,92","#fff") + R(162,80,1.4,20,"#6b4a30") + P("163,80 163,98 176,98","#fff7e0");
+    } else if(id === "honolulu"){
+      o += sky("#6fd0e8","#fff0cc");
+      o += '<circle cx="214" cy="30" r="12" fill="#fff6b8"/>';
+      o += P("20,90 52,70 84,52 112,46 150,48 190,66 230,90","#7a9a5c") + P("84,52 112,46 150,48 168,56 110,56","#8fb06a") + P("110,52 128,50 150,52 130,56","#5a7a46");       // Diamond Head
+      o += B(168,54,10,92,"#f2e6d0","#d8c8aa","#9fb2c7") + B(178,44,10,92,"#e8dcc4","#cdbd9f","#9fb2c7") + B(188,60,12,92,"#f2e6d0","#d8c8aa","#9fb2c7") + B(200,50,10,92,"#e8dcc4","#cdbd9f","#9fb2c7") + B(210,64,12,92,"#f2e6d0","#d8c8aa","#9fb2c7");
+      o += B(60,64,10,92,"#e8dcc4","#cdbd9f","#9fb2c7") + B(70,56,10,92,"#f2e6d0","#d8c8aa","#9fb2c7") + B(80,68,10,92,"#e8dcc4","#cdbd9f","#9fb2c7");
+      o += R(0,92,250,26,"#2fb0d0") + R(0,92,250,3,"#1f90b0") + R(0,86,250,6,"#f4e5b4");
+      o += '<path d="M10 104 Q30 94 50 104 T90 104 T130 104 T170 104 T210 104 T250 104" stroke="#d8f6fa" stroke-width="2" fill="none"/>';
+      o += palm(30,92,50,1.2) + palm(46,94,38,1) + palm(120,94,44,1.1) + palm(236,94,42,1);
+      o += P("140,108 160,108 154,100 146,100","#8a5a3b") + R(150,92,1.4,10,"#6b4a30") + P("151,92 151,100 160,100","#fff7e0");
+    } else {
+      o += sky("#9fd8f1","#f1fae0") + B(60,50,20,92,"#8fa4ba","#74899f","#dfeaf5") + R(0,92,250,26,"#5a9a4a");
+    }
+    return '<svg viewBox="0 0 250 118" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' + o + '</svg>';
   }
   function buildCityScreen(){
     const grid = document.getElementById("city-grid"); grid.innerHTML = "";
@@ -3598,7 +4070,8 @@ function classroomSubmitIdea(){
       : "Pick a city, then choose which local ecosystem to protect.";
     CITY_ORDER.forEach(id=>{
       const c = CITIES[id], card = document.createElement("button"); card.type = "button"; card.className = "city-card";
-      const chips = Object.keys(c.zones).map(z=> '<span class="cc-chip z-' + z + '">' + pixelSVG(BIOMES[z].iconSprite, { size:12 }) + c.zones[z].name + '</span>').join("");
+      const zoneKeys = pendingFlow === "campaign" ? [c.start] : Object.keys(c.zones);
+      const chips = zoneKeys.map(z=> '<span class="cc-chip z-' + z + '">' + pixelSVG(BIOMES[z].iconSprite, { size:12 }) + c.zones[z].name + '</span>').join("") + (pendingFlow === "campaign" ? '<span class="cc-chip cc-locked">+ ' + (Object.keys(c.zones).length - 1) + ' more to unlock</span>' : "");
       card.innerHTML = '<div class="cc-top">' + cityBanner(id) + '</div><div class="cc-body"><h3>' + c.name + '</h3><div class="cc-state">' + c.state + '</div><p>' + c.blurb + '</p><div class="cc-chips">' + chips + '</div></div>';
       card.addEventListener("click", ()=>{
         setCity(id);
@@ -3685,6 +4158,8 @@ function classroomSubmitIdea(){
     }
     HZ.clear();
     document.getElementById("round-total").textContent = state.queue.length;
+    chEl("cls-game-controls").style.display = classroomActive() ? "inline-flex" : "none";
+    chEl("unlock-banner").classList.remove("show");
     showScreen("screen-game");
     buildVillage();
     updateMayor();
@@ -3973,10 +4448,10 @@ function classroomSubmitIdea(){
       d[2].forEach((v,i)=>{
         const b = document.createElement("button");
         const isColor = v.charAt(0) === "#";
-        b.className = "av-opt" + (isColor ? " sw" : "") + (av[d[1]]===i ? " sel" : "");
+        b.className = "av-opt" + (isColor ? " sw" : "");
         if(isColor) b.style.background = v; else b.textContent = v;
         b.setAttribute("aria-label", d[0]+" "+(i+1));
-        b.onclick = ()=>{ av[d[1]] = i; refreshAvatar(); };
+        b.onclick = ()=>{ av[d[1]] = i; refreshAvatar(); row.querySelectorAll(".av-opt").forEach(x=> x.classList.toggle("sel", x === b)); };
         row.appendChild(b);
       });
       wrap.appendChild(row);
@@ -3987,7 +4462,7 @@ function classroomSubmitIdea(){
     document.getElementById("avatar-preview").innerHTML = avatarSVG(120);
     const defs = ["skin","hair","style","shirt","acc"];
     document.querySelectorAll("#avatar-opts .av-row").forEach((row,ri)=>{
-      row.querySelectorAll(".av-opt").forEach((b,i)=> b.classList.toggle("sel", av[defs[ri]]===i));
+      /* no automatic highlight: options only turn orange when the player clicks them */
     });
   }
   document.getElementById("btn-av-random").addEventListener("click", ()=>{
@@ -4088,6 +4563,8 @@ function classroomSubmitIdea(){
     updateStatsUI();
     updateCampaignHud();
     HZ.clear();
+    chEl("cls-game-controls").style.display = "none";
+    chEl("unlock-banner").classList.remove("show");
     showScreen("screen-game");
     buildVillage();
     campaignNextRound();
@@ -4208,8 +4685,15 @@ function classroomSubmitIdea(){
     const buildWrap = document.getElementById("levelup-building-opts");
 
     const lockedZones = Object.keys(CITY.zones).filter(z=> !campaign.unlockedZones.includes(z));
-    let chosenZone = lockedZones[0] || null;
+    let chosenZone = null;
     let chosenBuilding = null;
+    const contBtn = document.getElementById("btn-levelup-continue");
+    function updateContinue(){
+      const needZone = lockedZones.length > 0, needB = buildingSection.style.display !== "none";
+      const missing = (needZone && !chosenZone) || (needB && !chosenBuilding);
+      contBtn.disabled = missing;
+      contBtn.textContent = missing ? (needZone && !chosenZone ? "Pick where to expand" : "Pick what to build") : "Continue";
+    }
 
     function renderBuildingOptions(){
       buildWrap.innerHTML = "";
@@ -4220,6 +4704,7 @@ function classroomSubmitIdea(){
       if(!available.length){
         buildingSection.style.display = "none";
         chosenBuilding = null;
+        updateContinue();
         return;
       }
       buildingSection.style.display = "";
@@ -4243,20 +4728,20 @@ function classroomSubmitIdea(){
       offered.forEach((b, i)=>{
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "levelup-card" + (i===0 ? " sel" : "");
+        card.className = "levelup-card";
         const isRec = recommended && b.key === recommended.key;
         const statLabel = b.targetStat === "gdp" ? "GDP" : b.targetStat[0].toUpperCase()+b.targetStat.slice(1);
         card.innerHTML = pixelSVG(b.icon, {size:30}) + "<b>" + b.name + "</b><span>" + b.blurb + "</span>" +
           '<span class="levelup-boost' + (isRec ? " levelup-boost-rec" : "") + '">' +
           (isRec ? "★ Needed — " : "") + "+10 " + statLabel + "</span>";
         card.addEventListener("click", ()=>{
-          chosenBuilding = b.key;
+          chosenBuilding = b.key; updateContinue();
           buildWrap.querySelectorAll(".levelup-card").forEach(el=>el.classList.remove("sel"));
           card.classList.add("sel");
         });
         buildWrap.appendChild(card);
       });
-      chosenBuilding = offered[0].key;
+      chosenBuilding = null; updateContinue();
     }
 
     zoneWrap.innerHTML = "";
@@ -4266,7 +4751,7 @@ function classroomSubmitIdea(){
         const b = BIOMES[z];
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "levelup-card" + (i===0 ? " sel" : "");
+        card.className = "levelup-card";
         card.innerHTML = pixelSVG(b.iconSprite, {size:34}) + "<b>" + b.name + "</b><span>" + b.tagline + "</span>";
         card.addEventListener("click", ()=>{
           chosenZone = z;
@@ -4606,7 +5091,7 @@ function classroomSubmitIdea(){
   function classStartPlay(){
   const a = window.EcoClassroom && window.EcoClassroom.getAssignment();
   if(!a || !CITIES[a.city] || !CITIES[a.city].zones[a.zone]){
-    pendingFlow = "quick"; buildCityScreen(); showScreen("screen-city"); return;
+    goToTitle(); if(window.EcoClassroom) window.EcoClassroom.toast("Your teacher hasn't set up a game for this class yet. Check back soon!"); return;
   }
   setCity(a.city);
   startGame(a.zone, { v:1, k:"challenge", c:a.city, z:a.zone, e:a.scenarioIds, n:"", m:[0,0,0,0], w:["","","",""], cls:true });
@@ -4615,6 +5100,7 @@ function classroomSubmitIdea(){
   /* ---------- end of a challenge game: results code ---------- */
   function updateChallengeEnd(collapsed){
     const ch = state && state.challenge, box = chEl("end-challenge");
+    chEl("cls-end-controls").style.display = (ch && ch.cls) ? "inline-flex" : "none";
     chEl("btn-play-again").style.display = (ch && ch.cls) ? "none" : "";
     ["btn-new-biome", "btn-new-city"].forEach(id=>{ chEl(id).style.display = ch ? "none" : ""; });
     if(!ch || ch.cls){ box.style.display = "none"; return; }
@@ -4701,8 +5187,21 @@ function classroomSubmitIdea(){
     }catch(e){}
   }
 
-  window.EcoBridge = { showScreen, goToTitle, setCity, startGame, CITIES, CITY_ORDER, BIOMES, STAT_NAME,
-    setName:function(n){ av.name = String(n || "Mayor").slice(0, 14); } };
+  window.EcoBridge = { showScreen, goToTitle, setCity, startGame, CITIES, CITY_ORDER, BIOMES, STAT_NAME, pixelSVG, cityBanner, showConfirm,
+    setName:function(n){ av.name = String(n || "Mayor").slice(0, 14); },
+    // A student joined (or pressed "play class game"): go straight into the teacher's game.
+    startClass:function(){ pendingFlow = "class-play"; let saved = false; try{ saved = !!localStorage.getItem("ecologic-avatar"); }catch(e){}
+      if(saved) classStartPlay(); else { buildAvatarScreen(); showScreen("screen-avatar"); } },
+    // Left the class: drop any class run and open the single-player menu.
+    afterLeave:function(){
+      state = null; campaign = null; activeMode = "quick";
+      document.getElementById("pause-overlay").classList.remove("active");
+      const f = document.getElementById("leave-fade");
+      f.classList.add("on"); f.style.transition = "opacity .25s ease"; void f.offsetWidth; f.classList.add("show");
+      setTimeout(()=>{ goToTitle(); }, 300);           // swap screens while fully covered
+      setTimeout(()=>{ f.style.transition = "opacity .8s ease"; f.classList.remove("show"); }, 1300);   // hold ~1s, then fade to the menu
+      setTimeout(()=>{ f.classList.remove("on"); }, 2200);
+    } };
 
   setCity("nashville");
   initStaticIcons();
