@@ -16,6 +16,8 @@
   const WORD = { up:"go up", down:"go down", same:"stay about the same" };
   const LS = "ecologic-class";
   const SEEN = "ecologic-class-seen";
+  const NOTIFIED = "ecologic-class-notified";
+  let notified = new Set(); try{ notified = new Set(JSON.parse(localStorage.getItem(NOTIFIED)) || []); }catch(e){}
   let sb = null;
   try{ sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }catch(e){ console.error("Supabase not ready", e); }
   let student = null; try{ student = JSON.parse(localStorage.getItem(LS)); }catch(e){}
@@ -44,6 +46,17 @@
     return e;
   }
   function toast(msg){ const t = h("div", { class:"cls-toast" }, msg); document.body.append(t); setTimeout(()=> t.remove(), 4500); }
+  const notifBox = h("div", { id:"cls-notifs" });
+  document.body.append(notifBox);
+  function notify(title, body, onClick){
+    const n = h("div", { class:"cls-notif", role:"status" }, h("b", {}, title), body && h("span", {}, body));
+    const gone = ()=>{ n.classList.add("out"); setTimeout(()=> n.remove(), 300); };
+    n.addEventListener("click", ()=>{ gone(); if(onClick) onClick(); });
+    n.append(h("button", { class:"x", "aria-label":"Dismiss", onclick:e=>{ e.stopPropagation(); gone(); } }, "×"));
+    notifBox.append(n);
+    while(notifBox.children.length > 3) notifBox.firstChild.remove();
+    setTimeout(()=>{ if(n.isConnected) gone(); }, 9000);
+  }
   function saveStudent(){ try{ localStorage.setItem(LS, JSON.stringify(student)); }catch(e){} }
   function px(name, size){ const b = bridge(); return b ? b.pixelSVG(name, { size:size || 24 }) : ""; }
   function assignLabel(city, zone){
@@ -165,6 +178,14 @@
   .cls-banner{background:#fff2b8;border:3px solid #b8901a;padding:14px 18px;margin:0 0 20px;font-size:19px}
   .cls-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:99;background:#2b1d14;color:#f4e9cf;font:700 18px ${FONT};padding:12px 20px;border:3px solid #e2762f;max-width:92vw}
 
+  #cls-notifs{position:fixed;top:66px;right:14px;z-index:130;display:flex;flex-direction:column;gap:10px;width:min(340px,92vw);pointer-events:none}
+  .cls-notif{pointer-events:auto;cursor:pointer;background:#f4e9cf;color:#2b1d14;border:3px solid #2b1d14;border-left:10px solid #e2762f;box-shadow:4px 4px 0 rgba(0,0,0,.4);padding:10px 34px 10px 14px;position:relative;font-family:${FONT};animation:clsNotifIn .3s ease}
+  .cls-notif:hover{background:#ffe3c2}
+  .cls-notif b{display:block;font-size:18px;line-height:1.2}
+  .cls-notif span{display:block;font-size:16px;margin-top:2px;color:#4a3626}
+  .cls-notif .x{position:absolute;top:4px;right:6px;font:700 20px/1 ${FONT};color:#6b5238;background:none;border:0;cursor:pointer;padding:2px 6px}
+  .cls-notif.out{opacity:0;transform:translateX(30px);transition:all .3s ease}
+  @keyframes clsNotifIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
   /* review page */
   .cls-crumb{font-size:17px;color:#6b5238;margin:0 0 4px}
   .cls-quote{font-size:25px;line-height:1.35;background:#fff;border-left:10px solid #e2762f;padding:16px 20px;margin:10px 0 0}
@@ -222,7 +243,16 @@
     const { data, error } = await sb.rpc("get_my_submissions", { p_key: student.key });
     if(error) return;
     const seen = seenSet();
-    newCount = (data || []).filter(r=> r.status !== "pending" && !seen.has(rowKey(r))).length;
+    const unseen = (data || []).filter(r=> r.status !== "pending" && !seen.has(rowKey(r)));
+    newCount = unseen.length;
+    const fresh = unseen.filter(r=> !notified.has(rowKey(r)));
+    if(fresh.length){
+      fresh.forEach(r=> notified.add(rowKey(r)));
+      try{ localStorage.setItem(NOTIFIED, JSON.stringify([...notified])); }catch(e){}
+      const rev = fresh.filter(r=> r.status === "needs_revision").length;
+      notify(fresh.length === 1 ? (rev ? "Your teacher asked for a revision" : "Your teacher reviewed your idea") : fresh.length + " new pieces of feedback",
+        fresh.length === 1 ? fresh[0].scenario_title : "Tap to read your feedback", viewMine);
+    }
     paintMine(); refreshTitle();
   }
   async function refreshAssignment(){
@@ -543,10 +573,11 @@
     if(!res.auth){ viewLogin(); return; }
     if(res.error){ show(topBar("Your classes", closeBtn()), h("div", { class:"cls-warn" }, "Couldn't load your classes: " + res.error.message)); return; }
     const mine = res.rows;
+    startWatch();
     if(!T.cls || !mine.find(c=> c.id === T.cls.id)){ T.cls = mine[0] || null; T.known = null; }
     const head = [
       topBar("Your classes",
-        h("button", { class:"btn", onclick:async ()=>{ await sb.auth.signOut(); T.cls = null; T.email = ""; viewHub(); } }, "Sign out"), closeBtn()),
+        h("button", { class:"btn", onclick:async ()=>{ await sb.auth.signOut(); stopWatch(); T.cls = null; T.email = ""; viewHub(); } }, "Sign out"), closeBtn()),
       h("div", { class:"cls-who" }, "Signed in as " + T.email + ". You only see classes you made."),
       T.warn && h("div", { class:"cls-warn" }, T.warn),
       h("div", { class:"cls-classbar" },
@@ -577,7 +608,6 @@
     if(T.known){
       const fresh = T.subs.filter(x=> x.status === "pending" && !T.known.has(x.id + "|" + (x.revision_count || 0) + "|" + x.status));
       fresh.forEach(x=> T.fresh.add(x.id));
-      if(fresh.length) toast("New idea" + (fresh.length > 1 ? "s" : "") + " from " + [...new Set(fresh.map(x=> x.student_name))].join(", "));
     }
     T.known = ids;
     const txt = document.getElementById("cls-live-txt"); if(txt) txt.textContent = "Updated " + new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) + ". New ideas appear by themselves.";
@@ -718,7 +748,33 @@
     paintOutcome();
   }
 
+  /* teacher: keeps watching for new student ideas, even with the dashboard closed */
+  const W = { timer:null, known:null };
+  function stopWatch(){ clearInterval(W.timer); W.timer = null; W.known = null; }
+  async function watchOnce(){
+    if(!sb) return;
+    const res = await loadMyClasses();
+    if(!res.auth){ stopWatch(); return; }
+    if(res.error || !res.rows.length) return;
+    const names = {}; res.rows.forEach(c=> names[c.id] = c.name);
+    const r = await sb.from("submissions").select("id,class_id,student_name,scenario_title,status,revision_count").in("class_id", Object.keys(names)).eq("status", "pending");
+    if(r.error) return;
+    const keys = new Set((r.data || []).map(x=> x.id + "|" + (x.revision_count || 0)));
+    if(W.known){
+      const fresh = (r.data || []).filter(x=> !W.known.has(x.id + "|" + (x.revision_count || 0)));
+      if(fresh.length){
+        const f = fresh[0], cls = res.rows.find(c=> c.id === f.class_id);
+        notify(fresh.length === 1 ? "New idea to review" : fresh.length + " new ideas to review",
+          fresh.length === 1 ? f.student_name + " in " + names[f.class_id] : "Tap to open your dashboard",
+          ()=>{ if(cls){ T.cls = cls; T.tab = "todo"; T.known = null; } viewDash(); });
+      }
+    }
+    W.known = keys;
+  }
+  function startWatch(){ if(W.timer || !sb) return; watchOnce(); W.timer = setInterval(watchOnce, 10000); }
+  if(sb) sb.auth.getSession().then(({ data })=>{ if(data && data.session) startWatch(); }).catch(()=>{});
+
   window.EcoClassroom = { isStudentJoined, submitIdea, onChoice, loadApprovedOptions, getAssignment, openMyIdeas:viewMine, open:viewHub, refreshTitle, toast, leave };
 
-  if(student && sb){ refreshAssignment(); refreshNew(); setInterval(refreshNew, 60000); }
+  if(student && sb){ refreshAssignment(); refreshNew(); setInterval(refreshNew, 20000); }
 })();
