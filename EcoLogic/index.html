@@ -2646,7 +2646,7 @@
   function openCollection(){
     const t = getTotalInsight(), modal = document.getElementById("collection-modal"), panel = document.getElementById("collection-panel");
     let h = '<h2>Restoration Collection</h2><div class="insight-line" style="margin-bottom:8px">★ ' + t + ' Insight · Rank: ' + rankFor(t) + '</div>' +
-      '<p style="font-size:24px;margin:0 0 6px">Earn Insight by predicting stat changes and sharing your own ideas. Each milestone unlocks a project that appears in your village and boosts your status bars.</p>';
+      '<p style="font-size:24px;margin:0 0 6px">Earn Insight by predicting stat changes. Each milestone unlocks a project that appears in your village and boosts your status bars.</p>';
     ZONE_LIST.forEach(z=>{
       if(!ITEMS.some(i=> i.zone === z)) return;
       h += '<div class="col-group">' + ZONE_WORD[z].toUpperCase() + '</div>';
@@ -3985,7 +3985,7 @@ function classroomSubmitIdea(){
     if(pred) bits.push(Object.keys(grades).filter(k=> grades[k].ok).length + "/4 predictions right");
     if(ideaWords >= 3) bits.push("shared your own idea");
     line.style.display = "";
-    line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact and sharing your own idea earns Insight ★");
+    line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact earns Insight ★");
     if(g.newItems && g.newItems.length){
       const u1 = document.createElement("span"); u1.className = "ins-boost";
       u1.textContent = "Unlocked: " + g.newItems.map(i=> i.name + " (" + ZONE_WORD[i.zone] + " villages)").join(", ");
