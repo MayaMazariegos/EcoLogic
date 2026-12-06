@@ -299,8 +299,8 @@
     background:#fff6d0; border:4px solid #b8901a; box-shadow:0 0 0 3px #ffd84a, 6px 6px 0 rgba(0,0,0,.35); padding:10px 18px; display:flex; align-items:center; gap:14px; max-width:min(560px,60vw); }
   #unlock-banner.show{ animation:unlockIn 6s ease forwards; }
   #unlock-banner .ub-tag{ font:700 14px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:#fff; background:var(--accent); padding:5px 8px; flex-shrink:0; }
-  #unlock-banner .ub-name{ font:700 16px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); }
-  #unlock-banner .ub-boost{ font-size:19px; line-height:1.05; color:#245c2e; }
+  #unlock-banner .ub-name{ display:block; font:700 16px/1.5 'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif; color:var(--ui-dark); }
+  #unlock-banner .ub-boost{ display:block; font-size:19px; line-height:1.05; color:#245c2e; }
   @keyframes unlockIn{ 0%{opacity:0;transform:translate(-50%,-30px);} 8%{opacity:1;transform:translate(-50%,0);} 88%{opacity:1;transform:translate(-50%,0);} 100%{opacity:0;transform:translate(-50%,-14px);} }
   .stat.boosted{ animation:boostGlow 1.8s ease; }
   .stat.boosted .stat-bar-track{ box-shadow:0 0 0 2px #ffd84a, 0 0 14px 3px rgba(255,216,74,.9); }
@@ -2460,38 +2460,78 @@
   const INSIGHT_KEY = "ecologic-insight-total";
   const ZONE_WORD = { industrial:"industrial", energy:"energy", forest:"forest", coastal:"coastal", desert:"desert", rainforest:"rainforest", swamp:"wetland" };
   const ITEMS = [
+    // ---- forest ----
     { id:"birdbox", zone:"forest", need:4, name:"Bird Boxes", on:"land",
       fact:"Nest boxes give cavity-nesting birds like bluebirds a safe home where old dead trees have been cleared. The birds then eat huge numbers of insects, a natural kind of pest control." },
     { id:"nursery", zone:"forest", need:14, name:"Native Tree Nursery", on:"land",
       fact:"Nurseries grow local seedlings for replanting burned or logged land. Native species usually survive better than imported ones because they are adapted to the soil and climate." },
     { id:"crossing", zone:"forest", need:30, name:"Wildlife Crossing", on:"land",
       fact:"Overpasses and underpasses paired with fencing can cut animal-vehicle collisions by 80 percent or more on the stretches they cover, which protects drivers as well as wildlife." },
-    { id:"oysterreef", zone:"coastal", need:5, name:"Oyster Reef", on:"water",
+
+    // ---- coastal / waterfront ----
+    { id:"oysterreef", zone:"coastal", need:5, name:"Oyster Reef", on:"water", cities:["nyc","houston"],
       fact:"A single adult oyster can filter up to about 50 gallons of water a day. Reefs also blunt waves and shelter young fish." },
-    { id:"dunegrass", zone:"coastal", need:16, name:"Dune Grass Planting", on:"land", tile:"beach",
+    { id:"coralnursery", zone:"coastal", need:5, name:"Coral Nursery", on:"water", cities:["miami","honolulu"],
+      fact:"Divers grow small coral fragments on underwater racks, then plant them on damaged reefs. Reefs shelter about a quarter of all ocean species and shield shorelines from waves." },
+    { id:"riverbuffer", zone:"coastal", need:5, name:"Riparian Buffer", on:"land", cities:["nashville"],
+      fact:"A strip of native trees, shrubs and grasses along a riverbank holds the soil in place, shades the water, and filters runoff before it reaches the river." },
+    { id:"dunegrass", zone:"coastal", need:16, name:"Dune Grass Planting", on:"land", tile:"beach", cities:["nyc","la","houston","miami","honolulu"],
       fact:"Dune grass roots trap blowing sand and build up dunes, the coast's first defense against storm surge." },
-    { id:"mangrove", zone:"coastal", need:32, name:"Mangrove Planting", on:"water",
+    { id:"bioswale", zone:"coastal", need:16, name:"Bioswale", on:"land", cities:["nashville"],
+      fact:"A bioswale is a shallow planted ditch that slows stormwater and lets it soak in. Plants and soil trap oil, litter and sediment that would otherwise wash into the Cumberland River." },
+    { id:"mangrove", zone:"coastal", need:32, name:"Mangrove Planting", on:"water", cities:["houston","miami"],
       fact:"Mangrove roots slow incoming waves and give young fish a protected nursery." },
+    { id:"saltmarsh", zone:"coastal", need:32, name:"Salt Marsh Restoration", on:"water", cities:["nyc","la"],
+      fact:"Salt marshes soak up storm surge, filter pollution, and shelter young fish and nesting birds. Restoring one rebuilds a natural buffer in front of the city." },
+    { id:"musselbed", zone:"coastal", need:32, name:"Freshwater Mussel Bed", on:"water", cities:["nashville"],
+      fact:"Freshwater mussels filter river water as they feed, and the Cumberland River is home to many rare species. They are also a sensitive sign of how healthy a river is." },
+
+    // ---- desert ----
     { id:"raingarden", zone:"desert", need:6, name:"Rain Garden", on:"land",
       fact:"Rain gardens let scarce desert rain soak into the ground instead of racing away, which recharges groundwater and feeds native plants." },
-    { id:"cactusnursery", zone:"desert", need:18, name:"Cactus Nursery", on:"land",
-      fact:"Growing native cacti from seed gives landscapers a legal supply, which takes pressure off wild plants that are dug up and sold." },
+    { id:"cactusnursery", zone:"desert", need:18, name:"Saguaro Nursery", on:"land", cities:["phoenix"],
+      fact:"Growing native saguaros and other cacti from seed gives landscapers a legal supply, which takes pressure off wild plants that are dug up and sold." },
     { id:"waterstation", zone:"desert", need:34, name:"Wildlife Water Station", on:"land",
       fact:"Wildlife water stations, sometimes called guzzlers, give animals a reliable drink through hot, dry stretches." },
+
+    // ---- rainforest ----
     { id:"canopywalk", zone:"rainforest", need:7, name:"Canopy Walkway", on:"land",
       fact:"Walkways let visitors and scientists see the forest from above without trampling the fragile forest floor, and they give local guides a living that does not depend on clearing trees." },
+    { id:"koaplanting", zone:"rainforest", need:20, name:"Native Koa Planting", on:"land", cities:["honolulu"],
+      fact:"After invasive plants are cleared, planting native koa and other Hawaiian trees rebuilds habitat for forest birds that live nowhere else on Earth." },
     { id:"seedbank", zone:"rainforest", need:36, name:"Seed Bank", on:"land",
       fact:"Seed banks store seeds of rare plants so a species can be regrown if its wild population is lost." },
+
+    // ---- swamp ----
     { id:"floatingisland", zone:"swamp", need:8, name:"Floating Wetland Island", on:"water",
       fact:"Floating treatment wetlands are rafts of plants whose roots soak up excess nutrients, which helps fight algae blooms." },
     { id:"boardwalk", zone:"swamp", need:38, name:"Wetland Boardwalk", on:"land",
-      fact:"Raised boardwalks let people explore wetlands without trampling soil or disturbing nesting animals." }
+      fact:"Raised boardwalks let people explore wetlands without trampling soil or disturbing nesting animals." },
+
+    // ---- industrial (Nashville) ----
+    { id:"scrubber", zone:"industrial", need:6, name:"Smokestack Scrubber", on:"land",
+      fact:"Scrubbers and filters on factory stacks remove soot and acid gases from exhaust before it leaves the chimney, so far less pollution reaches the air people breathe." },
+    { id:"chargers", zone:"industrial", need:18, name:"Truck Charging Depot", on:"land",
+      fact:"Chargers let delivery fleets switch from diesel to electric trucks. Electric trucks make no tailpipe exhaust, which cuts the smog and soot that build up near busy routes." },
+    { id:"greenroof", zone:"industrial", need:34, name:"Green Roof Warehouse", on:"land",
+      fact:"Plants on a warehouse roof soak up rain, keep the building cooler, and fight the urban heat island effect, so the factory needs less air conditioning." },
+
+    // ---- energy (Nashville) ----
+    { id:"rooftopsolar", zone:"energy", need:7, name:"Rooftop Solar Array", on:"land",
+      fact:"Solar panels on existing roofs make clean power without using up any new land or habitat." },
+    { id:"heatpump", zone:"energy", need:20, name:"Heat Pump Retrofit", on:"land",
+      fact:"Heat pumps move heat instead of making it, so they can heat and cool a building using far less electricity than older systems." }
   ];
   // Reaching an item's Insight milestone also boosts the current status bars.
   const ITEM_BOOST = { birdbox:{environment:5,happiness:2}, nursery:{environment:7,gdp:2}, crossing:{environment:8,health:3},
-    oysterreef:{environment:5,health:2}, dunegrass:{environment:6,happiness:2}, mangrove:{environment:8,gdp:3},
+    oysterreef:{environment:5,health:2}, coralnursery:{environment:5,gdp:2}, riverbuffer:{environment:5,health:2},
+    dunegrass:{environment:6,happiness:2}, bioswale:{environment:6,health:2},
+    mangrove:{environment:8,gdp:3}, saltmarsh:{environment:7,happiness:2}, musselbed:{environment:8,health:3},
     raingarden:{environment:5,health:2}, cactusnursery:{environment:6,gdp:3}, waterstation:{environment:7,happiness:3},
-    canopywalk:{gdp:6,happiness:3}, seedbank:{environment:8,health:3}, floatingisland:{environment:6,health:3}, boardwalk:{gdp:6,environment:4} };
+    canopywalk:{gdp:6,happiness:3}, koaplanting:{environment:6,happiness:2}, seedbank:{environment:8,health:3},
+    floatingisland:{environment:6,health:3}, boardwalk:{gdp:6,environment:4},
+    scrubber:{health:5,environment:3}, chargers:{environment:5,gdp:3}, greenroof:{happiness:4,environment:4},
+    rooftopsolar:{environment:5,gdp:3}, heatpump:{health:3,environment:5} };
   const BOOST_NAME = { health:"Health", happiness:"Happiness", environment:"Environment", gdp:"GDP" };
   function boostText(b){ return Object.keys(b).map(k=> "+" + b[k] + " " + BOOST_NAME[k]).join(", "); }
   const ITEM_DEFS = {}; ITEMS.forEach((it, n)=>{ it.n = n; ITEM_DEFS[it.id] = it; });
@@ -2572,7 +2612,14 @@
     showScreen("screen-avatar");
   });
   document.getElementById("btn-classroom").addEventListener("click", ()=>{ if(window.EcoClassroom) window.EcoClassroom.open(); });
-  document.getElementById("btn-single").addEventListener("click", ()=> document.getElementById("btn-campaign").click());
+  document.getElementById("btn-single").addEventListener("click", ()=>{
+  const C = window.EcoClassroom;
+  if(C && C.isStudentJoined() && C.getAssignment()){
+    C.toast("You're in a class. Tap Play class game, or leave the class to play Single-Player.");
+    return;
+  }
+  document.getElementById("btn-campaign").click();
+});
   document.querySelectorAll("[data-px]").forEach(el=>{ el.innerHTML = pixelSVG(el.dataset.px, { size:56 }); });
   document.getElementById("btn-single-back").addEventListener("click", goToTitle);
   document.getElementById("btn-howto").addEventListener("click", ()=>{
@@ -2606,7 +2653,7 @@
       ITEMS.filter(i=> i.zone === z).forEach(it=>{
         const open = it.need <= t;
         h += '<div class="col-item' + (open ? '' : ' locked') + '">' + pixelSVG(BIOMES[z].iconSprite, { size:22 }) +
-          '<span><b>' + (open ? it.name : 'Locked: ' + it.name) + '</b>' + (open ? it.fact : 'Unlocks at ' + it.need + ' Insight') + '<span class="boostline">Reward: ' + boostText(ITEM_BOOST[it.id] || {}) + ' to your status bars</span></span></div>';
+          '<span><b>' + (open ? it.name : 'Locked: ' + it.name) + (it.cities ? ' <small>(' + it.cities.map(c=> CITIES[c].name).join(', ') + ' only)</small>' : '') + '</b>' + (open ? it.fact : 'Unlocks at ' + it.need + ' Insight') + '<span class="boostline">Reward: ' + boostText(ITEM_BOOST[it.id] || {}) + ' to your status bars</span></span></div>';
       });
     });
     h += '<div class="title-buttons" style="justify-content:center"><button class="btn primary" id="btn-close-collection">Close</button></div>';
@@ -3287,8 +3334,19 @@
       canopywalk(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+1,12); ctx.fillStyle = "#6b4a2b"; ctx.fillRect(x-14,y-30,3,30); ctx.fillRect(x+11,y-30,3,30); poly([[x-14,y-30],[x+14,y-30],[x+14,y-27],[x-14,y-27]], "#b99468"); ctx.strokeStyle = "#8a6a3a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x-14,y-38); ctx.quadraticCurveTo(x,y-31,x+14,y-38); ctx.stroke(); ell(x,y-33,10,3,plant("#2f8a45")); },
       seedbank(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+2,16); const B = isoBox(o.i,o.j,.36,.3,13,"#b98e5c","#c9a06c"); poly(faceQuad(B.P3,B.P2,.15,.4,0,8,0), "#5a3e22"); gableRoof(o.i,o.j,.4,.34,13,6,"#4f8a45","#b98e5c",true); ell(x+10,y-5,2.4,2,plant("#3da25a")); },
       floatingisland(o){ const [x,y] = ico(o.i,o.j), bob = Math.sin(S.time2*1.4+o.i); ell(x,y+bob,13,5.5,"#6b5a3a"); ell(x,y-2+bob,11,4.6,plant("#5a9a3f")); ctx.strokeStyle = plant("#7aaa52"); ctx.lineWidth = 1.4; for(let k=0;k<5;k++){ ctx.beginPath(); ctx.moveTo(x-7+k*3.5,y-2+bob); ctx.lineTo(x-7+k*3.5+(k-2),y-12+bob); ctx.stroke(); } ell(x+4,y-8+bob,2,2,"#d98fc9"); },
-      boardwalk(o){ for(let k=0;k<4;k++){ const q = ico(o.i-.3+k*.3,o.j-.3+k*.3); poly([[q[0]-9,q[1]-3],[q[0]+9,q[1]-3],[q[0]+9,q[1]],[q[0]-9,q[1]]], k%2 ? "#b08a58" : "#9a7648"); ctx.fillStyle = "#6b4a2b"; ctx.fillRect(q[0]-9,q[1]-8,1.6,6); ctx.fillRect(q[0]+8,q[1]-8,1.6,6); } }
+      boardwalk(o){ for(let k=0;k<4;k++){ const q = ico(o.i-.3+k*.3,o.j-.3+k*.3); poly([[q[0]-9,q[1]-3],[q[0]+9,q[1]-3],[q[0]+9,q[1]],[q[0]-9,q[1]]], k%2 ? "#b08a58" : "#9a7648"); ctx.fillStyle = "#6b4a2b"; ctx.fillRect(q[0]-9,q[1]-8,1.6,6); ctx.fillRect(q[0]+8,q[1]-8,1.6,6); } },
+      riverbuffer(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+1,14); for(let k=0;k<5;k++){ const px = x-12+k*6, py = y-(k%2)*2; ctx.fillStyle = "#6b4a2b"; ctx.fillRect(px-.7,py-3,1.4,4); ell(px,py-6,4,5,plant("#4a8a3c")); ell(px,py-9,3,3.5,plant("#62ad55")); } ell(x-6,y-12,1.8,1.8,"#c79bff"); ell(x+7,y-11,1.8,1.8,"#ffd84a"); },
+      bioswale(o){ const [x,y] = ico(o.i,o.j); ell(x,y,15,6.5,"#7a5a3a"); ell(x,y-.5,12,5,"#6aa0a8"); ctx.strokeStyle = plant("#7aaa52"); ctx.lineWidth = 1.4; for(let k=0;k<6;k++){ const px = x-10+k*4, sw = Math.sin(S.time2*1.6+k)*1.2; ctx.beginPath(); ctx.moveTo(px,y-1); ctx.lineTo(px+sw,y-10-(k%3)*2); ctx.stroke(); } ell(x+8,y-5,3.4,2.6,plant("#4a9442")); },
+      musselbed(o){ const [x,y] = ico(o.i,o.j); for(let k=0;k<7;k++){ const a = hash2(k,3,o.seed)*6.28, r = hash2(k,5,o.seed)*10; ell(x+Math.cos(a)*r,y+Math.sin(a)*r*.45,3.8,2,k%2 ? "#3a3f4a" : "#50566a"); } ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x,y,15+Math.sin(S.time2*2)*1.5,6.5,0,0,6.3); ctx.stroke(); },
+      saltmarsh(o){ const [x,y] = ico(o.i,o.j); ell(x,y,15,6.5,"#6b5a3a"); ctx.strokeStyle = plant("#8aa24a"); ctx.lineWidth = 1.5; for(let k=0;k<9;k++){ const px = x-11+k*2.8, sw = Math.sin(S.time2*1.7+k)*1.5; ctx.beginPath(); ctx.moveTo(px,y); ctx.quadraticCurveTo(px+sw,y-8,px+sw*1.6+(k-4)*.6,y-14-(k%3)*2); ctx.stroke(); } ctx.strokeStyle = plant("#5a9a3f"); for(let k=0;k<4;k++){ const px = x-8+k*5; ctx.beginPath(); ctx.moveTo(px,y); ctx.lineTo(px+(k-2),y-9); ctx.stroke(); } },
+      coralnursery(o){ const [x,y] = ico(o.i,o.j); ctx.strokeStyle = "#cfc8b8"; ctx.lineWidth = 1.4; ctx.strokeRect(x-12,y-5,24,7); ctx.beginPath(); ctx.moveTo(x-4,y-5); ctx.lineTo(x-4,y+2); ctx.moveTo(x+4,y-5); ctx.lineTo(x+4,y+2); ctx.stroke(); for(let k=0;k<5;k++){ const px = x-10+k*5, py = y-5-(k%2)*2; ell(px,py,2.8,2.2,["#ff8f7a","#ffb84a","#c79bff"][k%3]); ell(px-.8,py-1.6,1.6,1.4,"#fff3e0"); } ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.ellipse(x,y-1,16+Math.sin(S.time2*2)*1.5,7,0,0,6.3); ctx.stroke(); },
+      scrubber(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+3,18); isoBox(o.i,o.j,.3,.3,16,"#9aa3ad","#b6bec7"); ctx.fillStyle = "#6f7780"; ctx.fillRect(x-3,y-34,6,20); ctx.fillStyle = "#4a9d5f"; ctx.fillRect(x-3,y-27,6,3); const B = boxPts(o.i,o.j,.3,.3); poly(faceQuad(B.P3,B.P2,.15,.85,3,9,0), "#4a9d5f"); if(!S.night) puff(x,y-36); },
+      chargers(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+2,18); for(let k=0;k<3;k++){ const px = x-10+k*10; ctx.fillStyle = "#3a4a5a"; rr(px-3,y-18,6,18,2); ctx.fillStyle = S.night ? "#9affc8" : "#4ad98a"; ctx.fillRect(px-1.6,y-14,3.2,4); ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px+3,y-8); ctx.quadraticCurveTo(px+7,y-2,px+4,y+1); ctx.stroke(); if(S.night) S.glows.push([px,y-12,16,"120,255,190",.4]); } poly(tileP(o.i-.5,o.j-.5,1).map(p=>[p[0],p[1]-.5]), "rgba(255,255,255,.1)"); },
+      greenroof(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+3,22); isoBox(o.i,o.j,.4,.34,14,"#c9c3b4","#5aa84a"); const B = boxPts(o.i,o.j,.4,.34); poly(faceQuad(B.P3,B.P2,.15,.4,0,8,0), "#6b4a2b"); for(let k=0;k<4;k++){ const px = x-9+k*6, py = y-15-(k%2)*2; ell(px,py,3.6,2.4,plant("#4a9442")); } ell(x+4,y-18,1.6,1.6,"#ff8fb0"); ell(x-6,y-17,1.6,1.6,"#ffd84a"); },
+      rooftopsolar(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+3,20); isoBox(o.i,o.j,.36,.3,12,"#e8dcc4","#d9cdb0"); const B = boxPts(o.i,o.j,.28,.22), q = [up(B.P0,12.6),up(B.P1,12.6),up(B.P2,12.6),up(B.P3,12.6)]; poly(q, "#27487a"); ctx.strokeStyle = "rgba(150,190,240,.55)"; ctx.lineWidth = 1; for(let k=1;k<3;k++){ const a = lerpP(q[0],q[1],k/3), b = lerpP(q[3],q[2],k/3); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); } const g = (Math.sin(S.time2*1.5+o.i)+1)/2; poly(q, "rgba(255,255,255," + (.08+g*.16) + ")"); },
+      heatpump(o){ const [x,y] = ico(o.i,o.j); shadow(x,y+2,14); isoBox(o.i,o.j,.25,.2,10,"#dfe3e8","#f1f3f6"); const B = boxPts(o.i,o.j,.25,.2), q = faceQuad(B.P3,B.P2,.15,.85,2,8.5,0); poly(q, "#2b2f36"); const cx = (q[0][0]+q[2][0])/2, cy = (q[0][1]+q[2][1])/2, a = S.time2*8; ell(cx,cy,4.2,3,"#5a6068"); ctx.strokeStyle = "#cfd4da"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx-Math.cos(a)*3.6,cy-Math.sin(a)*2.6); ctx.lineTo(cx+Math.cos(a)*3.6,cy+Math.sin(a)*2.6); ctx.stroke(); }
     };
+    ITEM_DRAW.koaplanting = ITEM_DRAW.nursery;
     DRAW.item = o=> ITEM_DRAW[o.id](o);
     function placeItems(opts){
       S.objs.filter(o=> o.k == "item").forEach(o=>{ if(S.occ[o.ti]) S.occ[o.ti][o.tj] = false; });
@@ -3296,6 +3354,7 @@
       (opts.items || []).forEach(id=>{
         const it = ITEM_DEFS[id], rec = it && S.zt[it.zone];
         if(!rec || S.zoneState[it.zone] == "locked") return;
+        if(it.cities && it.cities.indexOf(S.cityId) < 0) return;
         const salt = S.seed + 50 + it.n;
         let pool = (it.on == "water" ? rec.water.filter(p=> S.tiles[p[0]][p[1]].w < .6 && !(S.piers || []).some(q=> q[0] == p[0] && q[1] == p[1])) : rec.land).filter(p=> !S.occ[p[0]][p[1]]);
         if(it.tile){ const pref = pool.filter(p=> S.tiles[p[0]][p[1]].t == it.tile); if(pref.length) pool = pref; }
@@ -3740,7 +3799,7 @@ function setupClassroomStep(){
   idea.disabled = false;
   document.querySelector("#idea-box label").innerHTML = "What would YOU do? <small>(" + (cls ? "required" : "optional") + ")</small>";
   idea.placeholder = cls ? "Write your own plan first. You'll see the options after." : "Type your own plan, then pick the closest option →";
-  document.querySelector(".dlg-hint").textContent = "PICK THE CLOSEST OPTION";
+  document.querySelector(".dlg-hint").textContent = "PICK THE BEST OPTION";
   document.querySelector(".predict-sub").firstChild.textContent = cls ? "Your idea: " : "You chose: ";
   document.getElementById("btn-predict-skip").style.display = cls ? "none" : "";
 }
@@ -3926,8 +3985,14 @@ function classroomSubmitIdea(){
     if(pred) bits.push(Object.keys(grades).filter(k=> grades[k].ok).length + "/4 predictions right");
     if(ideaWords >= 3) bits.push("shared your own idea");
     line.style.display = "";
-    line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact and sharing your own idea earns Insight ★")
-      + (g.newItems && g.newItems.length ? " Unlocked: " + g.newItems.map(i=> i.name + " (" + ZONE_WORD[i.zone] + " villages)").join(", ") + "! Your status bars got a boost: " + boostText(g.lastBoost || {}) + "." : "");
+    line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact and sharing your own idea earns Insight ★");
+    if(g.newItems && g.newItems.length){
+      const u1 = document.createElement("span"); u1.className = "ins-boost";
+      u1.textContent = "Unlocked: " + g.newItems.map(i=> i.name + " (" + ZONE_WORD[i.zone] + " villages)").join(", ");
+      const u2 = document.createElement("span"); u2.className = "ins-boost";
+      u2.textContent = "Status boost: " + boostText(g.lastBoost || {});
+      line.appendChild(u1); line.appendChild(u2);
+    }
 
     renderFactText(document.getElementById("outcome-fact-text"), choice.fact);
     setView("outcome");
