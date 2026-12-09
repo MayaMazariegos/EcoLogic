@@ -4,7 +4,7 @@ EcoLogic is a browser game about environmental decision-making. You are the Mayo
 
 ## Running the game
 
-To visit the live website, click here: https://ecologic-site.netlify.app/ 
+To visit the live website, click here: https://ecologic-game.netlify.app/ 
 
 To run the game using this repo, there is no build step and nothing to install.
 
