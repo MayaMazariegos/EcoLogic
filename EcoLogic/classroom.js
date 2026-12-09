@@ -74,7 +74,7 @@
     const fb = ()=>{ const t = h("textarea", {}); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try{ document.execCommand("copy"); }catch(e){} t.remove(); done(); };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
   }
-  const sign = d => d >= 3 ? "up" : d <= -3 ? "down" : "same";
+  const sign = d => d > 0 ? "up" : d < 0 ? "down" : "same";
 
   /* ---------------- class lookup (students use RPCs when they exist) ---------------- */
   const noFn = e => e && (e.code === "PGRST202" || e.code === "42883" || /could not find the function|does not exist/i.test(e.message || ""));
@@ -680,7 +680,7 @@
     const fbTitle = h("h2", { class:"cls-h2" }), fbSub = h("p", { class:"cls-hint", style:"margin:4px 0 10px" });
     fbCard.append(fbTitle, fbSub, comment);
     effCard.append(h("h2", { class:"cls-h2" }, "What would really happen?"),
-      h("p", { class:"cls-hint", style:"margin:4px 0 12px" }, "Use a number from -30 (very bad) to +30 (very good) for each. A change of +3 or more counts as up, -3 or less as down, and anything in between as about the same."), effGrid);
+      h("p", { class:"cls-hint", style:"margin:4px 0 12px" }, "Use a number from -30 (very bad) to +30 (very good) for each. Any positive number counts as up, any negative number as down, and 0 as no change."), effGrid);
     optCard.append(h("h2", { class:"cls-h2" }, "How it appears in the game"),
       h("label", { class:"cls-label", style:"margin-top:12px" }, "Option text (what classmates click)"), label,
       h("label", { class:"cls-label" }, "\"Why it matters\" (shown after they choose)"), fact);

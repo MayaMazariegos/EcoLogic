@@ -3873,7 +3873,7 @@ function classroomSubmitIdea(){
   }
 
   const STAT_NAME = { health:"Health", happiness:"Happiness", environment:"Environment", gdp:"GDP" };
-  function signClass(d){ return d >= 3 ? "up" : d <= -3 ? "down" : "same"; }
+  function signClass(d){ return d > 0 ? "up" : d < 0 ? "down" : "same"; }
 
   function chooseOption(idx){
     const g = G();
@@ -3930,7 +3930,7 @@ function classroomSubmitIdea(){
       });
     }
     const ideaWords = (g.idea || "").split(/\s+/).filter(Boolean).length;
-    if(ideaWords >= 3) gained++;
+    if(ideaWords >= 3 && hits > 0) gained++;
     g.insight += gained;
 
     g.newItems = gained > 0 ? bankInsight(gained) : [];
@@ -3991,7 +3991,7 @@ function classroomSubmitIdea(){
     const line = document.getElementById("insight-line");
     const bits = [];
     if(pred) bits.push(Object.keys(grades).filter(k=> grades[k].ok).length + "/4 predictions right");
-    if(ideaWords >= 3) bits.push("shared your own idea");
+    if(ideaWords >= 3 && gained > 0) bits.push("shared your own idea");
     line.style.display = "";
     line.textContent = (gained > 0 ? "★ +" + gained + " Insight — " + bits.join(" · ") : "Tip: predicting the impact earns Insight ★");
     if(g.newItems && g.newItems.length){
