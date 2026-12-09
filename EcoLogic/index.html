@@ -876,11 +876,11 @@
               <p id="event-desc">Event description goes here.</p>
               <div id="idea-box">
                 <label for="idea-input">What would YOU do? <small>(optional)</small></label>
-                <textarea id="idea-input" rows="2" maxlength="260" placeholder="Type your own plan, then pick the closest option →"></textarea>
+                <textarea id="idea-input" rows="2" maxlength="260" placeholder="Type your own plan, then pick the best provided option →"></textarea>
               </div>
             </div>
             <div class="dlg-right">
-              <div class="dlg-hint">PICK THE CLOSEST OPTION</div>
+              <div class="dlg-hint">PICK THE BEST PROVIDED OPTION</div>
               <div id="choice-list"></div>
             </div>
           </div>
@@ -3798,7 +3798,7 @@ function setupClassroomStep(){
   document.querySelector(".dlg-right").style.display = cls ? "none" : "";
   idea.disabled = false;
   document.querySelector("#idea-box label").innerHTML = "What would YOU do? <small>(" + (cls ? "required" : "optional") + ")</small>";
-  idea.placeholder = cls ? "Write your own plan first. You'll see the options after." : "Type your own plan, then pick the closest option →";
+  idea.placeholder = cls ? "Write your own plan first. You'll see the options after." : "Type your own plan, then pick the best provided option →";
   document.querySelector(".dlg-hint").textContent = "PICK THE BEST OPTION";
   document.querySelector(".predict-sub").firstChild.textContent = cls ? "Your idea: " : "You chose: ";
   document.getElementById("btn-predict-skip").style.display = cls ? "none" : "";
@@ -3808,6 +3808,8 @@ function classroomSubmitIdea(){
   const g = G(), txt = document.getElementById("idea-input").value.trim();
   if(txt.split(/\s+/).filter(Boolean).length < 3){ alert("Write at least a short sentence about what you would do."); return; }
   chooseOption(0); // reuses the prediction screen
+  document.querySelector("#predict-view h3").textContent = "Step 1 of 2: Predict the impact of YOUR idea";
+  document.querySelector(".predict-sub").firstChild.textContent = "Your idea: ";
   document.getElementById("predict-choice").textContent = "“" + txt + "”";
   document.getElementById("btn-predict-lock").onclick = ()=>{
     const ev = g.currentEvent;
@@ -3817,7 +3819,7 @@ function classroomSubmitIdea(){
     document.getElementById("idea-input").disabled = true;
     document.getElementById("btn-idea-submit").style.display = "none";
     document.querySelector(".dlg-right").style.display = "";
-    document.querySelector(".dlg-hint").textContent = "IDEA SAVED. NOW PICK THE CLOSEST OPTION";
+    document.querySelector(".dlg-hint").textContent = "IDEA SAVED. NOW PICK THE BEST PROVIDED OPTION";
     setView("choice");
   };
 }
@@ -3875,7 +3877,6 @@ function classroomSubmitIdea(){
 
   function chooseOption(idx){
     const g = G();
-    if(g.cls && g.pred){ g.pick = idx; resolveChoice(g.pred); return; }
     g.pick = idx;
     g.idea = document.getElementById("idea-input").value.trim();
     g.predDraft = {};
@@ -3899,6 +3900,10 @@ function classroomSubmitIdea(){
     document.getElementById("btn-predict-lock").disabled = true;
     document.getElementById("btn-predict-lock").onclick = ()=> resolveChoice(g.predDraft);
     document.getElementById("btn-predict-skip").onclick = ()=> resolveChoice(null);
+    document.querySelector("#predict-view h3").textContent = g.cls
+  ? "Step 2 of 2: Predict the impact of this option"
+  : "Predict the impact of this option";
+    document.querySelector(".predict-sub").firstChild.textContent = "You chose: ";
     setView("predict");
   }
 
@@ -3959,7 +3964,9 @@ function classroomSubmitIdea(){
 
   function showOutcomeNew(choice, deltas, grades, pred, gained, ideaWords){
     const g = G();
-    document.getElementById("outcome-title").textContent = "You chose: " + choice.label;
+    document.getElementById("outcome-title").textContent = g.cls
+  ? "Results for the option you picked: " + choice.label
+  : "You chose: " + choice.label;
     const chipWrap = document.getElementById("outcome-deltas");
     chipWrap.innerHTML = "";
     STAT_KEYS.forEach(k=>{
@@ -3975,6 +3982,7 @@ function classroomSubmitIdea(){
     });
 
     const ideaCard = document.getElementById("outcome-idea-card");
+    ideaCard.querySelector("b").textContent = g.cls ? "YOUR IDEA (your teacher will review it)" : "YOUR IDEA";
     if(g.idea){
       ideaCard.style.display = "";
       document.getElementById("outcome-idea").textContent = g.idea;

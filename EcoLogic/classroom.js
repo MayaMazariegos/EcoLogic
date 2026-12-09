@@ -388,7 +388,7 @@
           const ok = guess === sign(actual); if(ok) right++;
           return h("div", {}, h("b", {}, NAMES[k]), "You guessed " + (ARROW[guess] || "?") + ". Actual: " + (actual > 0 ? "+" : "") + actual + (ok ? ". Correct." : ". Not quite."));
         });
-        stats = h("div", { style:"margin-top:14px" }, h("b", {}, "Your predictions: " + right + " of 4 correct"), h("div", { class:"cls-guess" }, rows));
+        stats = h("div", { style:"margin-top:14px" }, h("b", {}, "Predictions for your written idea: " + right + " of 4 correct"), h("div", { class:"cls-guess" }, rows));
       }
       let reviseForm = null;
       if(needsRev){
